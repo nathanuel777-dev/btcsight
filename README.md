@@ -1,4 +1,8 @@
-# btc-risk-lab
+# BTCSIGHT
+
+**Live:** https://nathanuel777-dev.github.io/btcsight/ (rebuilt every 30 minutes by GitHub Actions; not investment advice)
+
+How it stays up to date: `.github/workflows/btcsight.yml` runs `scripts/build_site.py` every 30 minutes. It downloads fresh prices (Yahoo, with CoinMetrics and Binance as fallbacks), on-chain data and news, checks the result, and publishes `web/` to GitHub Pages only if the checks pass. Add a repository secret `ANTHROPIC_API_KEY` to switch the analyst panel from rules to Claude (one call per daily close).
 
 Bitcoin-only risk, participant, scenario, and backtest engine. Built around BTC specifics: 365-day annualization, halving cycles, fat tails, on-chain data.
 
