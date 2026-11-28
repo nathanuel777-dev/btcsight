@@ -76,6 +76,23 @@ def test_claude_result_reused_within_the_same_day(tmp_path, monkeypatch):
     assert len(calls) == 3  # a manual update still asks again
 
 
+def test_stamp_assets_adds_content_hashes(tmp_path, monkeypatch):
+    for name in build_site.ASSETS:
+        (tmp_path / name).write_text(f"/* {name} */")
+    index = tmp_path / "index.html"
+    index.write_text('<link href="styles.css"><script src="live.js"></script><script src="app.js"></script>'
+                     '<script src="https://unpkg.com/x/app.js"></script>')
+    monkeypatch.setattr(build_site, "WEB", tmp_path)
+    build_site.stamp_assets(index)
+    first = index.read_text()
+    assert 'href="styles.css?v=' in first and 'src="live.js?v=' in first and 'src="app.js?v=' in first
+    assert "https://unpkg.com/x/app.js" in first  # third-party URLs untouched
+    (tmp_path / "app.js").write_text("/* changed */")
+    build_site.stamp_assets(index)  # re-stamping replaces the old hash instead of stacking
+    second = index.read_text()
+    assert second.count("app.js?v=") == 1 and second != first
+
+
 def test_validate_blocks_broken_builds():
     now = datetime(2026, 11, 28, 3, tzinfo=timezone.utc)
     good = {"meta": {"asof": "2026-11-27"}, "now": {"price": 60000.0}, "market": {"price": [1.0] * 4000},

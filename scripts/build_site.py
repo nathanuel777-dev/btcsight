@@ -10,7 +10,9 @@ with an error instead of writing a broken site, so the live site keeps its last 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +45,20 @@ def validate(d: dict, now: datetime) -> list[str]:
     return problems
 
 
-def main(every: int) -> int:
+ASSETS = ("styles.css", "live.js", "app.js")
+
+
+def stamp_assets(index: Path = WEB / "index.html") -> None:
+    """Add a content hash to each CSS/JS link (styles.css?v=1a2b3c4d5e) so browsers never pair a
+    new page with an old cached file after a deploy. Run only in the deploy job (--stamp)."""
+    html = index.read_text(encoding="utf-8")
+    for name in ASSETS:
+        digest = hashlib.sha1((WEB / name).read_bytes()).hexdigest()[:10]
+        html = re.sub(rf'(["\']){re.escape(name)}(\?v=[0-9a-f]+)?\1', rf"\g<1>{name}?v={digest}\g<1>", html)
+    index.write_text(html, encoding="utf-8")
+
+
+def main(every: int, stamp: bool = False) -> int:
     now = datetime.now(timezone.utc)
     web_export.write_payload(refresh=True, reuse_ai_same_day=True)
     d = json.loads((WEB / "data.json").read_text(encoding="utf-8"))
@@ -54,6 +69,8 @@ def main(every: int) -> int:
     meta = {"generated": d["meta"]["generated"], "asof": d["meta"]["asof"]}
     web_export._write_json(WEB / "version.json", meta)
     web_export._write_json(WEB / "config.json", {"mode": "static", "auto_every_min": every})
+    if stamp:
+        stamp_assets()
     a = d["analysis"]
     print(f"built: prices to {meta['asof']}, {len(d['news']['items'])} headlines, "
           f"analysis by {a['source']}" + (f" ({a.get('fallback_reason')})" if a.get("fallback_reason") else ""))
@@ -63,4 +80,6 @@ def main(every: int) -> int:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--every", type=int, default=30, help="minutes between scheduled builds, shown on the page")
-    sys.exit(main(ap.parse_args().every))
+    ap.add_argument("--stamp", action="store_true", help="add content hashes to CSS/JS links (deploy only)")
+    args = ap.parse_args()
+    sys.exit(main(args.every, args.stamp))

@@ -40,7 +40,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then unset ANTHROPIC_API_KEY; fi
-          python scripts/build_site.py --every 30
+          python scripts/build_site.py --every 30 --stamp
       - name: Save data cache
         if: always()
         uses: actions/cache/save@v4

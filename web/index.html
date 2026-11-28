@@ -29,19 +29,28 @@
 
   <main class="grid">
     <section class="panel p-price" aria-labelledby="h-price">
-      <header><h2 id="h-price">Price</h2><span class="meta" id="price-meta"></span>
+      <header><h2 id="h-price">BTC/USDT</h2><span class="live connecting" id="live-pill">CONNECTING</span><span class="meta" id="price-meta"></span>
+        <div class="seg" id="tf" role="group" aria-label="Timeframe">
+          <button type="button" data-tf="1m">1m</button><button type="button" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h">1H</button><button type="button" data-tf="4h">4H</button><button type="button" data-tf="1d" aria-pressed="true">1D</button><button type="button" data-tf="1w">1W</button>
+        </div>
+        <div class="seg ind" id="ind" role="group" aria-label="Indicators">
+          <button type="button" data-ind="ma" aria-pressed="true" title="50 and 200 period moving averages">MA</button><button type="button" data-ind="realized" aria-pressed="true" title="Realized price: average cost of all coins (1D and 1W)">Realized</button><button type="button" data-ind="log" aria-pressed="true" title="Logarithmic price scale">Log</button>
+        </div>
+        <button class="help" type="button" aria-expanded="false" data-help="price">?</button></header>
+      <div class="help-text" id="help-price" hidden>Live candles from Binance (BTC/USDT), updated tick by tick. Pick a timeframe from 1 minute to 1 week. Drag to scroll back in time (older history loads as you go), scroll the wheel to zoom, hover for open, high, low, close and volume. Yellow is the 50-period average, the grey dashed line the 200-period average, and on daily and weekly charts the blue line is the realized price: the average price at which every coin last moved. LIVE means a direct stream; DELAYED means the stream is blocked and the chart refreshes every 10 seconds instead. The other panels use the last daily close.</div>
+      <div class="tv-wrap" id="tv-wrap"><div class="tv-legend" id="tv-legend"></div><div class="tv-chart" id="tv-chart" role="img" aria-label="Live bitcoin candlestick chart"></div></div>
+      <div class="svg-fallback" id="svg-fallback" hidden>
+        <div class="legend" id="price-legend"></div>
         <div class="seg" id="range" role="group" aria-label="Chart range">
           <button type="button" data-years="1">1Y</button><button type="button" data-years="4" aria-pressed="true">4Y</button><button type="button" data-years="0">MAX</button>
         </div>
-        <button class="help" type="button" aria-expanded="false" data-help="price">?</button></header>
-      <div class="help-text" id="help-price" hidden>Bitcoin's daily close on a log scale, so equal percentage moves look equal. The grey dashed line is the 200-day average; the blue line is the average price at which every coin last moved (realized price), a rough cost basis for all holders. Hover for exact values.</div>
-      <div class="legend" id="price-legend"></div>
-      <div class="chart c-price" id="price-chart"></div>
-      <div class="chart c-dd" id="dd-chart"></div>
+        <div class="chart c-price" id="price-chart"></div>
+        <div class="chart c-dd" id="dd-chart"></div>
+      </div>
     </section>
 
     <section class="panel p-quote" aria-labelledby="h-quote">
-      <header><h2 id="h-quote">BTC-USD</h2><span class="meta">Spot, daily close</span>
+      <header><h2 id="h-quote">BTC-USD</h2><span class="meta" id="quote-meta">Live price · figures below use the daily close</span>
         <button class="help" type="button" aria-expanded="false" data-help="quote">?</button></header>
       <div class="help-text" id="help-quote" hidden>The key numbers at a glance. Green and red show the direction of each change. The risk score combines volatility, distance from the high and trend; it describes conditions and has not predicted returns in testing.</div>
       <div class="quote-top"><div class="big" id="q-price"></div><div class="chg" id="q-chg"></div></div>
@@ -123,6 +132,9 @@
 
   <footer class="foot" id="foot"></footer>
   <div id="tip" class="tip" role="tooltip" hidden></div>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"
+          integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA" crossorigin="anonymous"></script>
+  <script src="live.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

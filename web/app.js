@@ -286,8 +286,13 @@ function renderTop() {
   const n = D.now, rk = n.risk, P = D.participants;
   const r = n.returns;
   const q = (k, v, cls = "") => h("div", { class: "q" }, h("span", { class: "k" }, k), h("span", { class: "v " + cls }, v));
+  const live = typeof LIVE !== "undefined" && LIVE.price;
+  const top = q("BTC-USD", usd(live ? LIVE.price : n.price), "big");
+  top.lastChild.id = "tb-price";
+  const day = q("24H", live && LIVE.open24 ? signed(LIVE.price / LIVE.open24 - 1, 2) : "…");
+  day.lastChild.id = "tb-24h";
   const items = [
-    q("BTC-USD", usd(n.price), "big"),
+    top, day,
     q("7D", signed(r["7d"]), dirClass(r["7d"])),
     q("30D", signed(r["30d"]), dirClass(r["30d"])),
     q("1Y", signed(r["365d"]), dirClass(r["365d"])),
@@ -319,8 +324,36 @@ function renderTape() {
   track.style.setProperty("--tape-dur", Math.max(60, items.slice(0, 30).length * 6) + "s");
 }
 
+/* Live price readouts: top bar, quote panel, browser tab. Flash green or red on each change. */
+let lastShown = null;
+function showLivePrice(price, open24) {
+  const txt = usd(price);
+  const chg = open24 ? price / open24 - 1 : null;
+  const dir = lastShown == null || price === lastShown ? "" : price > lastShown ? "price-flash-up" : "price-flash-down";
+  lastShown = price;
+  for (const id of ["#q-price", "#tb-price"]) {
+    const el = $(id);
+    if (!el) continue;
+    el.textContent = txt;
+    if (dir) { el.classList.remove("price-flash-up", "price-flash-down"); void el.offsetWidth; el.classList.add(dir);
+      setTimeout(() => el.classList.remove(dir), 600); }
+  }
+  if (chg != null) {
+    const d = $("#tb-24h");
+    if (d) { d.textContent = signed(chg, 2); d.className = "v " + dirClass(chg); }
+    $("#q-chg").replaceChildren(h("span", { class: dirClass(chg) }, signed(chg, 2)), h("small", {}, "24 hours, live"));
+  }
+  document.title = `${txt} · BTCSIGHT`;
+}
+
 /* ---------- panels ---------- */
 function renderPrice() {
+  if (typeof initLive === "function" && initLive()) { $("#svg-fallback").hidden = true; return; }
+  // chart library unavailable: fall back to the built-in daily chart
+  $("#tv-wrap").hidden = true;
+  $("#svg-fallback").hidden = false;
+  $("#live-pill").className = "live fallback";
+  $("#live-pill").textContent = "DAILY";
   const mk = D.market;
   const xsAll = mk.dates.map(parseDay);
   legend($("#price-legend"), [
@@ -362,7 +395,11 @@ function renderQuote() {
   const n = D.now, rk = n.risk, r = n.returns, cy = n.cycle;
   const P = D.participants && D.participants.groups ? D.participants.groups : null;
   $("#q-price").textContent = usd(n.price);
-  $("#q-chg").replaceChildren(h("span", { class: dirClass(r["7d"]) }, signed(r["7d"])), h("small", {}, "7 days"));
+  $("#q-chg").replaceChildren(h("span", { class: dirClass(r["7d"]) }, signed(r["7d"])), h("small", {}, "7 days, daily close"));
+  if (typeof LIVE !== "undefined") {
+    if (!LIVE.onPrice.includes(showLivePrice)) LIVE.onPrice.push(showLivePrice);
+    if (LIVE.price) showLivePrice(LIVE.price, LIVE.open24);
+  }
   const row = (k, v, sub, cls) => h("tr", {}, h("th", { scope: "row" }, k), h("td", { class: cls || "" }, v, sub ? h("small", {}, sub) : null));
   const rows = [
     row("30 days", signed(r["30d"]), null, dirClass(r["30d"])),
