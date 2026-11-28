@@ -1,0 +1,26 @@
+trial,used_for,sharpe_ann,sharpe_daily
+"S1 primary (200), 10 bps, 2-day shift","headline, criteria a-e",1.3250166834903931,0.06935454299700172
+"S2 primary (60), 10 bps, 2-day shift","headline, criteria a-e",1.2884735632200426,0.06744178866144244
+"S3 primary (0.4), 10 bps, 2-day shift","headline, criteria a-e",1.307610480898538,0.06844346071319886
+"S1 primary, 0 bps",cost sensitivity,1.3373259773483077,0.06999884088454425
+"S1 primary, 30 bps",criterion d,1.3003085179636853,0.06806125850500196
+"S1 primary, 50 bps",cost sensitivity,1.2754863492210429,0.06676200681195495
+"S2 primary, 0 bps",cost sensitivity,1.3013164782714128,0.06811401755881055
+"S2 primary, 30 bps",criterion d,1.262702656729764,0.06609287776505772
+"S2 primary, 50 bps",cost sensitivity,1.2368242989540505,0.06473834261134204
+"S3 primary, 0 bps",cost sensitivity,1.3234172399760828,0.06927082429717955
+"S3 primary, 30 bps",criterion d,1.275986548348665,0.06678818843090056
+"S3 primary, 50 bps",cost sensitivity,1.2443494295557462,0.06513222594909636
+"S1 primary, 1-day shift (reference only)",reference only,1.2643286133433467,0.06617798422392202
+"S2 primary, 1-day shift (reference only)",reference only,1.2492065217585977,0.06538645777441623
+"S3 primary, 1-day shift (reference only)",reference only,1.3058763246774585,0.06835269082803669
+"S1 grid 100, 10 bps",sensitivity table,1.4233024175946971,0.07449905344495508
+"S1 grid 150, 10 bps",sensitivity table,1.4578168838607977,0.07630562317686608
+"S1 grid 250, 10 bps",sensitivity table,1.2583063586254526,0.06586276500519427
+"S2 grid 50, 10 bps",sensitivity table,1.3155399772130103,0.06885850951970743
+"S2 grid 70, 10 bps",sensitivity table,1.3572299355948068,0.0710406616745897
+"S3 grid 0.3, 10 bps",sensitivity table,1.3591353170632459,0.0711403938988138
+"S3 grid 0.5, 10 bps",sensitivity table,1.2758949615671735,0.066783394559658
+S1 walk-forward,walk-forward comparison,1.3861432083016076,0.07255405153610112
+S2 walk-forward,walk-forward comparison,1.0729918814703445,0.05616296195066614
+S3 walk-forward,walk-forward comparison,1.0286292886984683,0.05384091771817336

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+*.pyc
+.DS_Store
+web/data.json
+web/news.json
+web/config.json
+web/version.json
+web/*.tmp

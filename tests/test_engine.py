@@ -1,0 +1,51 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from btc import engine  # noqa: E402
+
+from test_participants import oc as _oc  # noqa: E402,F401  (fixture reuse)
+
+
+def test_snapshot_on_synthetic_data(monkeypatch, tmp_path, _oc):
+    idx = pd.date_range("2014-09-17", periods=len(_oc), freq="D")
+    rng = np.random.default_rng(3)
+    close = 400 * np.exp(np.cumsum(rng.normal(0.001, 0.035, len(idx))))
+    px = pd.DataFrame({"Close": close}, index=idx)
+    oc = _oc.set_axis(idx)
+    monkeypatch.setattr(engine.data, "load_btc", lambda refresh=False: px)
+    monkeypatch.setattr(engine.onchain, "load_onchain", lambda refresh=False: oc)
+    monkeypatch.setattr(engine.onchain, "load_etf_flows", lambda: None)
+    monkeypatch.setattr(engine, "OUTPUTS", tmp_path)
+    pd.DataFrame({"strategy": ["S1"], "verdict": ["FAIL"]}).to_csv(tmp_path / "tests.csv", index=False)
+
+    s = engine.snapshot(n_paths=200)
+    assert s["price"] == close[-1]
+    assert 0 <= s["risk"]["risk_score"] <= 100
+    assert set(s["scenarios"]["by_name"]) == {"bear", "base", "bull", "fundamentals"}
+    f = s["scenarios"]["overlays"]["fundamentals"]
+    assert abs(f["tilt"]) <= 0.25 and len(f["components"]) == 4
+    assert s["evidence"] == {"strategies": {"S1": "FAIL"}}
+    assert "holders" in s["participants"]
+    lines = engine.headline(s)
+    assert any("No strategy passed" in x for x in lines)
+
+
+def test_snapshot_reports_onchain_failure(monkeypatch, tmp_path):
+    idx = pd.date_range("2014-09-17", periods=1500, freq="D")
+    px = pd.DataFrame({"Close": np.linspace(400, 900, len(idx))}, index=idx)
+    monkeypatch.setattr(engine.data, "load_btc", lambda refresh=False: px)
+
+    def boom(refresh=False):
+        raise RuntimeError("api down")
+
+    monkeypatch.setattr(engine.onchain, "load_onchain", boom)
+    monkeypatch.setattr(engine.onchain, "load_etf_flows", lambda: None)
+    monkeypatch.setattr(engine, "OUTPUTS", tmp_path)
+    s = engine.snapshot(with_scenarios=False)
+    assert s["participants"] == {"error": "api down"}
+    assert s["evidence"] == {}

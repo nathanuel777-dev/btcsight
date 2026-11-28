@@ -1,0 +1,78 @@
+# Builds BTCSIGHT from fresh data every 30 minutes and publishes it to GitHub Pages.
+# A failed build (stale or missing data) stops before deploy, so the live site keeps its last good version.
+# Optional: add a repository secret ANTHROPIC_API_KEY to turn on the Claude analyst view.
+name: Build and publish BTCSIGHT
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # every 30 minutes, off the top of the hour when GitHub is busiest
+    - cron: "0 6 1 * *"      # monthly keep-alive (scheduled workflows stop after 60 days without commits)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.schedule != '0 6 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore cached data (keeps the day's analysis between runs)
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: btcsight-data-${{ github.run_id }}
+          restore-keys: btcsight-data-
+      - name: Build site
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then unset ANTHROPIC_API_KEY; fi
+          python scripts/build_site.py --every 30
+      - name: Save data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: btcsight-data-${{ github.run_id }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  keepalive:
+    if: github.event.schedule == '0 6 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Keep scheduled builds active"
+          git push

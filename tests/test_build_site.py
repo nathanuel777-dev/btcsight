@@ -1,0 +1,88 @@
+import importlib.util
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from btc import ai_analyst, data  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("build_site", ROOT / "scripts" / "build_site.py")
+build_site = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build_site)
+
+
+def frame(end: str, n: int = 50) -> pd.DataFrame:
+    idx = pd.date_range(end=end, periods=n, freq="D")
+    return pd.DataFrame({"Open": 1.0, "High": 1.0, "Low": 1.0, "Close": 100.0, "Volume": 1.0}, index=idx)
+
+
+def test_check_fresh_rejects_stale_and_empty():
+    data.check_fresh(frame("2026-11-26"), today=pd.Timestamp("2026-11-28"))
+    with pytest.raises(RuntimeError, match="days old"):
+        data.check_fresh(frame("2026-11-20"), today=pd.Timestamp("2026-11-28"))
+    with pytest.raises(RuntimeError, match="no rows"):
+        data.check_fresh(frame("2026-11-26").iloc[:0])
+
+
+def test_price_fallback_chain(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "DATA_DIR", tmp_path)
+    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+    fresh = frame(str((today - pd.Timedelta(days=1)).date()))
+
+    def yahoo_down(start):
+        raise ConnectionError("rate limited")
+
+    monkeypatch.setattr(data, "_load_yahoo", yahoo_down)
+    monkeypatch.setattr(data, "_load_coinmetrics", lambda start: fresh)
+    monkeypatch.setattr(data, "_load_binance", lambda start: pytest.fail("should not reach Binance"))
+    out = data.load_btc(refresh=True)
+    assert len(out) == len(fresh)
+    assert "CoinMetrics" in (tmp_path / "btc_source.txt").read_text()
+
+    stale = frame(str((today - pd.Timedelta(days=10)).date()))
+    monkeypatch.setattr(data, "_load_coinmetrics", lambda start: stale)
+    monkeypatch.setattr(data, "_load_binance", lambda start: stale)
+    with pytest.raises(RuntimeError, match="every price source failed"):
+        data.load_btc(refresh=True)
+
+
+def _payload(asof):
+    return {"meta": {"asof": asof}}
+
+
+def test_claude_result_reused_within_the_same_day(tmp_path, monkeypatch):
+    monkeypatch.setattr(ai_analyst, "DATA_DIR", tmp_path)
+    calls = []
+
+    def fake_claude(brief):
+        calls.append(1)
+        return {"stance": "Neutral", "headline": "h", "sections": [], "watch": [], "news_notes": [],
+                "confidence": "low", "source": "claude", "model": "m", "note": ""}
+
+    monkeypatch.setattr(ai_analyst, "ask_claude", fake_claude)
+    monkeypatch.setattr(ai_analyst, "build_brief", lambda p, n: "brief")
+    ai_analyst.analyze(_payload("2026-11-26"), {"fetched": "t1"}, refresh=True, reuse_same_day=True)
+    ai_analyst.analyze(_payload("2026-11-26"), {"fetched": "t2"}, refresh=True, reuse_same_day=True)
+    assert len(calls) == 1  # same daily close: no second paid call
+    ai_analyst.analyze(_payload("2026-11-27"), {"fetched": "t3"}, refresh=True, reuse_same_day=True)
+    assert len(calls) == 2  # new daily close: one new call
+    ai_analyst.analyze(_payload("2026-11-27"), {"fetched": "t4"}, refresh=True)
+    assert len(calls) == 3  # a manual update still asks again
+
+
+def test_validate_blocks_broken_builds():
+    now = datetime(2026, 11, 28, 3, tzinfo=timezone.utc)
+    good = {"meta": {"asof": "2026-11-27"}, "now": {"price": 60000.0}, "market": {"price": [1.0] * 4000},
+            "participants": {"groups": {}}, "scenarios": {"fans": {"base": {}}}, "analysis": {"source": "rules"}}
+    assert build_site.validate(good, now) == []
+    stale = json.loads(json.dumps(good)) | {"meta": {"asof": "2026-11-20"}}
+    assert any("days old" in p for p in build_site.validate(stale, now))
+    broken = json.loads(json.dumps(good)) | {"participants": {"error": "timeout"}, "now": {"price": None}}
+    problems = build_site.validate(broken, now)
+    assert any("on-chain" in p for p in problems) and any("price" in p for p in problems)

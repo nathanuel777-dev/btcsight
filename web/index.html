@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTCSIGHT</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Cpath d='M5 22 L11 17 L16 19 L21 11 L27 8' fill='none' stroke='%23ffa028' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark">BTC</span>SIGHT</div>
+    <div class="quotes" id="quotes" aria-label="Key figures"></div>
+    <div class="top-right">
+      <span class="clock" id="clock"></span>
+      <span class="asof" id="asof">Loading</span>
+      <button id="refresh" type="button" title="Download fresh prices, on-chain data and news, then rebuild the analysis">Update data</button>
+    </div>
+  </header>
+
+  <div class="tape" id="tape" aria-label="Latest headlines">
+    <span class="tape-label">NEWS</span>
+    <div class="tape-viewport"><div class="tape-track" id="tape-track"></div></div>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+  <main class="grid">
+    <section class="panel p-price" aria-labelledby="h-price">
+      <header><h2 id="h-price">Price</h2><span class="meta" id="price-meta"></span>
+        <div class="seg" id="range" role="group" aria-label="Chart range">
+          <button type="button" data-years="1">1Y</button><button type="button" data-years="4" aria-pressed="true">4Y</button><button type="button" data-years="0">MAX</button>
+        </div>
+        <button class="help" type="button" aria-expanded="false" data-help="price">?</button></header>
+      <div class="help-text" id="help-price" hidden>Bitcoin's daily close on a log scale, so equal percentage moves look equal. The grey dashed line is the 200-day average; the blue line is the average price at which every coin last moved (realized price), a rough cost basis for all holders. Hover for exact values.</div>
+      <div class="legend" id="price-legend"></div>
+      <div class="chart c-price" id="price-chart"></div>
+      <div class="chart c-dd" id="dd-chart"></div>
+    </section>
+
+    <section class="panel p-quote" aria-labelledby="h-quote">
+      <header><h2 id="h-quote">BTC-USD</h2><span class="meta">Spot, daily close</span>
+        <button class="help" type="button" aria-expanded="false" data-help="quote">?</button></header>
+      <div class="help-text" id="help-quote" hidden>The key numbers at a glance. Green and red show the direction of each change. The risk score combines volatility, distance from the high and trend; it describes conditions and has not predicted returns in testing.</div>
+      <div class="quote-top"><div class="big" id="q-price"></div><div class="chg" id="q-chg"></div></div>
+      <table class="kv" id="q-table"></table>
+      <div class="mini-head"><span>Last 90 days</span><span id="q-range"></span></div>
+      <div class="chart c-mini" id="q-spark"></div>
+      <div class="gauge-wrap"><div class="gauge-label"><span>Risk score</span><span id="q-risk"></span></div><div class="gauge"><b id="q-gauge"></b></div></div>
+    </section>
+
+    <section class="panel p-ai" aria-labelledby="h-ai">
+      <header><h2 id="h-ai">Analyst view</h2><span class="meta" id="ai-meta"></span>
+        <button class="help" type="button" aria-expanded="false" data-help="ai">?</button></header>
+      <div class="help-text" id="help-ai" hidden>A written read of everything on this screen. With Claude connected it reads the numbers and the headlines and writes this panel; without it, fixed rules summarise the numbers only. Either way it is commentary, not advice, and the backtests below found no reliable timing signal.</div>
+      <div class="scroll" id="ai-body"></div>
+    </section>
+
+    <section class="panel p-news" aria-labelledby="h-news">
+      <header><h2 id="h-news">News and macro</h2><span class="meta" id="news-meta"></span>
+        <div class="seg" id="news-filter" role="group" aria-label="Filter news">
+          <button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="crypto">Bitcoin</button><button type="button" data-kind="macro">Macro</button>
+        </div>
+        <button class="help" type="button" aria-expanded="false" data-help="news">?</button></header>
+      <div class="help-text" id="help-news" hidden>Headlines from CoinDesk, Cointelegraph, Decrypt, Bitcoin Magazine, Yahoo Finance, the Federal Reserve and Google News, refreshed automatically every few minutes. Under each headline you see the outlet that published it and its website; "via Google News" means the story reached us through that aggregator. The bar at the bottom lists every feed and whether its last fetch worked. Stories are tagged by topic. Each tag carries a short note on why that kind of news tends to matter for bitcoin. When Claude is connected, the coloured bar shows whether it reads the story as supportive (green), negative (red) or neutral (grey). Click a headline to open the source.</div>
+      <ul class="scroll news" id="news-list"></ul>
+      <div class="sources" id="news-sources" aria-label="News sources"></div>
+    </section>
+
+    <section class="panel p-part" aria-labelledby="h-part">
+      <header><h2 id="h-part">Who is doing what</h2><span class="meta" id="part-meta"></span>
+        <button class="help" type="button" aria-expanded="false" data-help="part">?</button></header>
+      <div class="help-text" id="help-part" hidden>On-chain readings for each group. The bar shows where today sits against all past days (left is low, right is high). The tag at the end of each row is the result of testing that reading against the next one to three months of returns.</div>
+      <div class="scroll" id="groups"></div>
+    </section>
+
+    <section class="panel p-mc" aria-labelledby="h-mc">
+      <header><h2 id="h-mc">Monte Carlo, 12 months</h2><span class="meta" id="mc-meta"></span>
+        <div class="seg" id="scenario" role="group" aria-label="Scenario"></div>
+        <button class="help" type="button" aria-expanded="false" data-help="mc">?</button></header>
+      <div class="help-text" id="help-mc" hidden>Thousands of possible 12-month paths built by replaying blocks of real bitcoin history, scaled to recent volatility, with an assumed yearly trend for each case. The fundamentals case starts from the base case and adjusts it for holder profit, new supply, exchange flows and miner stress. Shaded bands hold the middle 50% and 90% of paths. These are ranges under stated assumptions, not forecasts.</div>
+      <div class="legend" id="fan-legend"></div>
+      <div class="chart c-fan" id="fan-chart"></div>
+    </section>
+
+    <section class="panel p-scen" aria-labelledby="h-scen">
+      <header><h2 id="h-scen">Cases and drivers</h2>
+        <button class="help" type="button" aria-expanded="false" data-help="scen">?</button></header>
+      <div class="help-text" id="help-scen" hidden>The table compares the cases. "Falls 30%" is the share of simulated paths that drop 30% from a 12-month high at some point. Below it, each fundamental driver shows how much it moved the fundamentals case's yearly trend; the weights are judgment calls and are capped.</div>
+      <div class="scroll">
+        <table class="grid-table" id="scenario-table"></table>
+        <div class="drivers" id="drivers"></div>
+      </div>
+    </section>
+
+    <section class="panel p-risk" aria-labelledby="h-risk">
+      <header><h2 id="h-risk">Risk</h2><span class="meta">Past 365 days</span>
+        <button class="help" type="button" aria-expanded="false" data-help="risk">?</button></header>
+      <div class="help-text" id="help-risk" hidden>How large a bad day tends to be. "1 day in 20" is the loss exceeded on about one trading day in twenty. In testing, none of the three loss models was accurate at both the 1-in-20 and 1-in-100 levels, so treat these as rough sizes. The chart shows 30-day volatility against its four-year median.</div>
+      <table class="kv" id="risk-table"></table>
+      <div class="chart c-vol" id="vol-chart"></div>
+    </section>
+
+    <section class="panel p-cycle" aria-labelledby="h-cycle">
+      <header><h2 id="h-cycle">Halving cycles</h2><span class="meta" id="cycle-meta"></span>
+        <button class="help" type="button" aria-expanded="false" data-help="cycle">?</button></header>
+      <div class="help-text" id="help-cycle" hidden>Each line is price divided by its level on a halving day, so the cycles start together at 1×. The dashed marker is today's position in the current cycle. Three cycles are a very small sample.</div>
+      <div class="cycle-wrap">
+        <div><div class="legend" id="cycle-legend"></div><div class="chart c-cycle" id="cycle-chart"></div></div>
+        <div class="cycle-side"><table class="grid-table" id="cycle-table"></table><p class="supply-line" id="cycle-note"></p></div>
+      </div>
+    </section>
+
+    <section class="panel p-evid" aria-labelledby="h-evid">
+      <header><h2 id="h-evid">What held up in testing</h2><span class="meta">2015 to 2025, costs included</span>
+        <button class="help" type="button" aria-expanded="false" data-help="evid">?</button></header>
+      <div class="help-text" id="help-evid" hidden>Every rule and signal was written down before its results were seen, then tested with trading costs and a one-day fill delay against holding the same average amount of bitcoin without timing. A failed test means no evidence of an edge, not proof that none exists. The final year was kept untouched and run once at the end.</div>
+      <div class="scroll" id="evidence"></div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
