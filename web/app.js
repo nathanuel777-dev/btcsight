@@ -432,6 +432,10 @@ function renderQuote() {
       { name: "200-day avg", values: mk.ma200.slice(k), color: token("--muted"), width: 1, dash: "3 3", fmt: usd$ }],
   }));
   $("#quote-meta").textContent = `Price: live · figures below: daily close, ${longDate(parseDay(D.meta.asof))}`;
+  const pc = n.price_check;
+  $("#q-src").textContent = `Daily close: ${D.meta.price_source || "n/a"}.` + (pc
+    ? ` Cross-check, ${pc.source} on ${longDate(parseDay(pc.date))}: ${usd$(pc.price)} (${signed(pc.gap, 2)}).`
+    : " Cross-check: n/a.");
   $("#q-risk").textContent = `${Math.round(rk.risk_score)} / 100`;
   $("#q-gauge").style.left = Math.max(0, Math.min(100, rk.risk_score)) + "%";
 }
@@ -446,6 +450,7 @@ function renderAI() {
       h("span", { class: "stance " + a.stance }, a.stance),
       h("span", { class: "conf" }, `Confidence: ${a.confidence}`),
       h("span", { class: "source-tag " + (isAI ? "claude" : "") }, isAI ? `AI · ${a.model || "Claude"}` : "Rules, not AI")),
+    D.now.conditions ? h("p", { class: "ai-cond" }, h("b", {}, "Conditions: "), D.now.conditions) : null,
     h("div", { class: "ai-headline" }, a.headline),
     ...a.sections.map((s) => h("div", { class: "ai-sec" }, h("h3", {}, s.title), h("p", {}, s.body))),
   ];

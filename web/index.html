@@ -62,9 +62,10 @@
     <section class="panel p-quote" aria-labelledby="h-quote">
       <header><h2 id="h-quote">BTC-USD</h2><span class="meta" id="quote-meta">Live price · figures below use the daily close</span>
         <button class="help" type="button" aria-expanded="false" data-help="quote">?</button></header>
-      <div class="help-text" id="help-quote" hidden>The key numbers at a glance. Green and red show the direction of each change. The risk score combines volatility, distance from the high and trend; it describes conditions and has not predicted returns in testing.</div>
+      <div class="help-text" id="help-quote" hidden>The key numbers at a glance. Green and red show the direction of each change. The risk score combines volatility, distance from the high and trend; it describes conditions and has not predicted returns in testing. The line under the table names the source of the daily close and compares it with Bitview's on-chain estimated close for the same day.</div>
       <div class="quote-top"><div class="big" id="q-price"></div><div class="chg" id="q-chg"></div></div>
       <table class="kv" id="q-table"></table>
+      <p class="q-src" id="q-src"></p>
       <div class="mini-head"><span>Last 90 days</span><span id="q-range"></span></div>
       <div class="chart c-mini" id="q-spark"></div>
       <div class="gauge-wrap"><div class="gauge-label"><span>Risk score</span><span id="q-risk"></span></div><div class="gauge"><b id="q-gauge"></b></div></div>
@@ -73,7 +74,7 @@
     <section class="panel p-ai" aria-labelledby="h-ai">
       <header><h2 id="h-ai">Analyst view</h2><span class="meta" id="ai-meta"></span>
         <button class="help" type="button" aria-expanded="false" data-help="ai">?</button></header>
-      <div class="help-text" id="help-ai" hidden>A written read of everything on this screen. With Claude connected it reads the numbers and the headlines and writes this panel; without it, fixed rules summarise the numbers only. Either way it is commentary, not advice, and the backtests below found no reliable timing signal.</div>
+      <div class="help-text" id="help-ai" hidden>A written read of everything on this screen. With Claude connected it reads the numbers and the headlines and writes this panel; without it, fixed rules summarise the numbers only. Either way it is commentary, not advice, and the backtests below found no reliable timing signal. The stance is that commentary's overall read. The Conditions line under it is computed from the numbers alone (trend, volatility percentile, distance from the highest close) and carries no view.</div>
       <div class="scroll" id="ai-body"></div>
     </section>
 

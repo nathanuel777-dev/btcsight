@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -112,3 +113,28 @@ def test_valuation_verdicts_reach_cards_and_evidence(monkeypatch, tmp_path, _oc)
     assert d["valuation"]["verdicts"] == {"mvrv": "NONE", "mvrv_z": "WEAK", "price_cvdd": "NONE"}
     ids = [s["id"] for s in d["evidence"]["signals"]]
     assert ids.count("V1") == 2 and ids.count("V2") == 2
+
+
+def test_payload_names_price_source_and_cross_checks_bitview(monkeypatch, tmp_path, _oc):
+    from test_valuation import raw_frame
+    idx = _patch_all(monkeypatch, tmp_path, _oc,
+                     lambda idx: lambda refresh=False: (raw_frame(end=idx[-1], n=len(idx)), False))
+    monkeypatch.setattr(web_export.data, "DATA_DIR", tmp_path)
+    (tmp_path / "btc_source.txt").write_text("Yahoo Finance (yfinance, BTC-USD)")
+    d = web_export.build_payload(n_paths=200)
+    assert d["meta"]["price_source"] == "Yahoo Finance (yfinance, BTC-USD)"
+    assert d["meta"]["sources"][0].startswith("Yahoo Finance (yfinance, BTC-USD)")
+    pc = d["now"]["price_check"]
+    assert pc["date"] == idx[-1].strftime("%Y-%m-%d") and pc["price"] > 0
+    assert pc["gap"] == pytest.approx(pc["price"] / d["now"]["price"] - 1, abs=1e-5)
+    c = d["now"]["conditions"]
+    assert "200-day average" in c and "percentile" in c and "highest close" in c
+
+
+def test_price_check_absent_without_bitview(monkeypatch, tmp_path, _oc):
+    def boom(refresh=False):
+        raise RuntimeError("down")
+    _patch_all(monkeypatch, tmp_path, _oc, lambda idx: boom)
+    monkeypatch.setattr(web_export.data, "DATA_DIR", tmp_path)
+    d = web_export.build_payload(n_paths=200)
+    assert d["now"]["price_check"] is None and d["meta"]["price_source"] == "n/a"

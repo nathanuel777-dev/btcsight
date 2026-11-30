@@ -66,6 +66,34 @@ def _signal_verdicts(name: str = "participant_tests.csv") -> dict:
     return out
 
 
+def price_source() -> str:
+    """Which loader in the fallback chain produced the cached daily closes."""
+    path = data.DATA_DIR / "btc_source.txt"
+    return path.read_text(encoding="utf-8").strip() if path.exists() else "n/a"
+
+
+def conditions(snap: dict) -> str:
+    """Plain description of today's conditions from our own numbers. Not a view, not advice."""
+    rk = snap["risk"]
+    side = "below" if snap["price"] < rk["ma200"] else "above"
+    pct = ai_analyst._ordinal(round(rk["vol_pct_2y"] * 100))
+    return (f"Price {side} its 200-day average; volatility at the {pct} percentile of two years; "
+            f"{abs(snap['drawdown_from_ath']):.0%} below the highest close.")
+
+
+def _price_check(close: pd.Series, vframe: pd.DataFrame | None) -> dict | None:
+    """Bitview's on-chain estimated close on the newest day both series have, and its gap to ours."""
+    if vframe is None:
+        return None
+    common = close.index.intersection(vframe["price"].dropna().index)
+    if common.empty:
+        return None
+    d = common[-1]
+    bv = float(vframe["price"].loc[d])
+    return {"date": d.strftime("%Y-%m-%d"), "source": "Bitview on-chain estimated close",
+            "price": _num(bv), "gap": _num(bv / float(close.loc[d]) - 1)}
+
+
 def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
     snap = engine.snapshot(refresh=refresh, n_paths=n_paths)
     close = data.load_btc()["Close"]
@@ -95,12 +123,15 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
         "meta": {
             "asof": snap["asof"].strftime("%Y-%m-%d"),
             "generated": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M UTC"),
-            "sources": ["Yahoo Finance BTC-USD daily close", onchain.SOURCE],
+            "price_source": price_source(),
+            "sources": [f"{price_source()} daily close", onchain.SOURCE],
         },
         "now": {
             "price": _num(snap["price"]), "ath": _num(snap["ath"]),
             "drawdown": _num(snap["drawdown_from_ath"]),
             "returns": {k: _num(v) for k, v in snap["returns"].items()},
+            "conditions": conditions(snap),
+            "price_check": _price_check(close, vframe),
             "risk": {k: _num(v) if not isinstance(v, str) else v for k, v in snap["risk"].items()},
             "cycle": {
                 "halving": str(snap["cycle"]["halving"]), "day": int(snap["cycle"]["day_in_cycle"]),

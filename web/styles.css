@@ -82,7 +82,7 @@ button[disabled] { opacity: .55; cursor: progress; }
     "mc mc mc mc mc mc scen scen scen risk risk risk"
     "val val val val val val val val val val val val"
     "cycle cycle cycle cycle cycle cycle evid evid evid evid evid evid";
-  grid-template-rows: 430px 470px 410px 330px 360px;
+  grid-template-rows: 462px 470px 410px 330px 360px;
 }
 .p-price { grid-area: price; } .p-quote { grid-area: quote; } .p-ai { grid-area: ai; } .p-news { grid-area: news; }
 .p-part { grid-area: part; } .p-mc { grid-area: mc; } .p-scen { grid-area: scen; } .p-risk { grid-area: risk; }
@@ -102,6 +102,9 @@ button[disabled] { opacity: .55; cursor: progress; }
 .val-chart-wrap .chart { flex: 1; min-height: 140px; }
 .val-credit { grid-area: credit; margin: 0; color: var(--dim); font-family: var(--sans); font-size: 11.5px; }
 .val-credit a, .foot a { color: var(--text-2); }
+.q-src { margin: 4px 10px 0; color: var(--muted); font-family: var(--sans); font-size: 11.5px; line-height: 1.4; }
+.ai-cond { margin: 2px 12px 0; color: var(--text-2); font-family: var(--sans); font-size: 12.5px; }
+.ai-cond b { color: var(--muted); font-weight: 600; }
 .val-empty { grid-column: 1 / -1; grid-row: 1 / -1; color: var(--muted); font-family: var(--sans); font-size: 12.5px; margin: 0; }
 
 .panel { background: var(--panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
@@ -300,7 +303,7 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
       "val val val val val val"
       "cycle cycle cycle cycle cycle cycle"
       "evid evid evid evid evid evid";
-    grid-template-rows: 430px 470px 400px 340px 340px 340px 380px;
+    grid-template-rows: 462px 470px 400px 340px 340px 340px 380px;
   }
 }
 @media (max-width: 760px) {
@@ -332,5 +335,5 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .legend, .live, .mini-head, .news .new, .news .src, .news .time, .news a.site, .panel .meta, .pct-label, .q .k,
   .seg button, .source-tag, .sources, .supply-line, .tagchip, .tape-item .s, .tape-item .t, .tape-label, .tip,
   .tv-legend, .vline text, table.kv td small, small, .chart svg text, .val-card .who, .val-credit,
-  .val-chart-wrap .mini-head { font-size: 12px; }
+  .val-chart-wrap .mini-head, .q-src { font-size: 12px; }
 }

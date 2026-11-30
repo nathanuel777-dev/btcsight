@@ -46,6 +46,13 @@ Keep these. Do not remove them while you redesign:
 
 Tasks 1 to 10 need no decision. Start there.
 
+Owner answers, 2026-11-30:
+- D2: keep CoinMetrics. Task 11 is not done. The site must stay free (CC BY-NC) unless CoinMetrics agrees otherwise.
+- D3: "use more data": the daily close stays Yahoo (named on screen); Bitview's on-chain estimated close is shown beside it as a cross-check with the gap.
+- D4: keep the Binance live chart on the free site; remove it from any paid version without written permission.
+- D5: keep the stance and add a conditions line (trend, volatility percentile, distance from highest close) computed from the numbers.
+- D1, D6: not decided yet.
+
 ## Verified state on 2026-11-30
 
 - 70 tests pass.
