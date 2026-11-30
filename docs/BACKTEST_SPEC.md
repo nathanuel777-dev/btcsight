@@ -113,3 +113,22 @@ Verdict per metric and horizon (7 metrics x 2 horizons = 14 tests):
 - NONE: neither holds, or the sign is opposite to the hypothesis.
 
 The holdout year is reported descriptively only (current metric values and what followed). No trading rule is built from these metrics in this phase; any rule would need its own pre-registered backtest under sections 2 to 7.
+
+## 11. Valuation readings (added 2026-11-30, written before any forward-return statistic for these readings)
+
+Data: Bitview (bitview.space), daily. A value dated t is treated as known at the close of t+1. Prices for returns: the same series as section 10.
+
+| id | metric | hypothesis (higher value means) |
+|---|---|---|
+| V1 | MVRV Z-score, expanding population std from the first priced day | higher risk |
+| V2 | price / CVDD | higher risk |
+
+MVRV itself is H1 in section 10 and is not retested.
+
+Test: as section 10. Sample 2015-09-17 to 2025-10-24. Horizons 30 and 90 days, non-overlapping windows, quintiles, Q5 minus Q1 forward return with 90% bootstrap CI (5000 resamples), Spearman correlation with forward return. Four new tests, 18 participant and valuation tests in total, so Bonferroni uses x18 for the new ones. Section 10 verdicts stay as published.
+
+Verdicts: the INFORMATIVE, WEAK, NONE rules of section 10.
+
+Also report, without changing verdicts: rank correlation of V1 and V2 with H1, and the same statistics before and after 2019-04-09 (the CVDD constant was chosen then).
+
+Limits: the holdout was already used once, so it is descriptive only. Bitview series are not point-in-time and methods change. Horizons of one year or more are not tested because the sample holds about ten non-overlapping windows. No trading rule is built from V1 or V2.
