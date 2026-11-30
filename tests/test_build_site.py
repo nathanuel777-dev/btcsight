@@ -110,6 +110,16 @@ def test_public_build_has_no_fallback_reason(tmp_path, monkeypatch):
     assert d["analysis"]["source"] == "rules" and "fallback_reason" not in d["analysis"]
 
 
+def test_share_image_is_1200_by_630(tmp_path):
+    import matplotlib.image as mpimg
+    d = {"meta": {"asof": "2026-11-29"}, "now": {"price": 59321.0, "drawdown": -0.52},
+         "market": {"dates": [f"2026-{m:02d}-01" for m in range(1, 12)], "price": [90000.0 - 3000 * i for i in range(11)]},
+         "evidence": {"strategies": [{"verdict": "FAIL"}] * 3}}
+    out = tmp_path / "og.png"
+    build_site.draw_og(d, out)
+    assert mpimg.imread(out).shape[:2] == (630, 1200)
+
+
 def test_validate_blocks_broken_builds():
     now = datetime(2026, 11, 28, 3, tzinfo=timezone.utc)
     good = {"meta": {"asof": "2026-11-27"}, "now": {"price": 60000.0}, "market": {"price": [1.0] * 4000},

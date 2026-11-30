@@ -9,3 +9,4 @@ web/news.json
 web/config.json
 web/version.json
 web/*.tmp
+web/og.png

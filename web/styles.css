@@ -40,7 +40,7 @@ button[disabled] { opacity: .55; cursor: progress; }
 
 /* Top bar */
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 12px; background: #05080c; border-bottom: 1px solid var(--line-2); }
-.brand { font-weight: 700; letter-spacing: .06em; white-space: nowrap; color: var(--text-2); }
+.brand { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; color: var(--text-2); }
 .brand .mark { background: var(--amber); color: #000; padding: 1px 5px; margin-right: 4px; border-radius: 2px; }
 .quotes { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
 .q { display: flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-left: 1px solid var(--line); white-space: nowrap; }
