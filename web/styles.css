@@ -49,6 +49,8 @@ button[disabled] { opacity: .55; cursor: progress; }
 .q .v.big { color: var(--amber); font-size: 15px; }
 .top-right { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .clock, .asof { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.age { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--line-2); padding: 1px 6px; border-radius: 2px; }
+.age.stale { color: var(--down); border-color: var(--down); background: var(--down-dim); }
 #refresh { background: var(--amber); color: #000; border-color: var(--amber); font-weight: 700; }
 #refresh:hover { background: #ffb653; color: #000; }
 

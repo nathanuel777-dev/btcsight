@@ -303,7 +303,8 @@ function renderTop() {
   if (P && P.groups) items.push(q("MVRV", P.groups.holders.mvrv.toFixed(2)), q("Realized", usd(P.groups.holders.realized_price)));
   items.push(q("Trend", rk.trend === "up" ? "Above 200D" : "Below 200D", rk.trend === "up" ? "up" : "down"));
   $("#quotes").replaceChildren(...items);
-  $("#asof").textContent = `Close ${longDate(parseDay(D.meta.asof))}${asofSuffix}`;
+  $("#asof").textContent = `Daily close, ${longDate(parseDay(D.meta.asof))}`;
+  renderAge();
 }
 
 function noteFor(id) {
@@ -313,7 +314,7 @@ function noteFor(id) {
 function renderTape() {
   const items = (D.news && D.news.items) || [];
   const track = $("#tape-track");
-  if (!items.length) { track.replaceChildren(h("span", { class: "tape-item" }, "No headlines loaded. Use Update data to fetch them.")); return; }
+  if (!items.length) { track.replaceChildren(h("span", { class: "tape-item" }, emptyMsg("No headlines loaded. Use Update data to fetch them."))); return; }
   const make = () => items.slice(0, 30).map((it) => {
     const note = D.analysis && D.analysis.source === "claude" ? noteFor(it.id) : null;
     return h("a", { class: "tape-item", href: it.link, target: "_blank", rel: "noopener noreferrer" },
@@ -428,7 +429,7 @@ function renderQuote() {
 
 function renderAI() {
   const a = D.analysis, body = $("#ai-body");
-  if (!a) { body.replaceChildren(h("p", { class: "ai-note" }, "No analysis yet. Use Update data.")); return; }
+  if (!a) { body.replaceChildren(h("p", { class: "ai-note" }, emptyMsg("No analysis yet. Use Update data."))); return; }
   const isAI = a.source === "claude";
   $("#ai-meta").textContent = isAI ? `Claude · ${ago(a.generated)}` : `Rule-based · ${ago(a.generated)}`;
   const kids = [
@@ -441,7 +442,7 @@ function renderAI() {
   ];
   if (a.watch && a.watch.length) kids.push(h("div", { class: "ai-watch" }, h("h3", {}, "What would change this view"), h("ul", {}, a.watch.map((w) => h("li", {}, w)))));
   const note = h("p", { class: "ai-note" }, a.note || "");
-  if (!isAI && a.fallback_reason) {
+  if (MODE === "server" && !isAI && a.fallback_reason) {
     const how = /not installed/.test(a.fallback_reason)
       ? "Install it with pip install -r requirements.txt, set ANTHROPIC_API_KEY, restart the server, then press Update data. "
       : /credentials/i.test(a.fallback_reason)
@@ -483,7 +484,7 @@ function renderNews() {
   newsMeta();
   renderSources();
   const list = $("#news-list");
-  if (!items.length) { list.replaceChildren(h("li", { class: "empty" }, "No headlines here yet. Press Update data to fetch the latest.")); return; }
+  if (!items.length) { list.replaceChildren(h("li", { class: "empty" }, emptyMsg("No headlines here yet. Press Update data to fetch the latest."))); return; }
   const isAI = D.analysis && D.analysis.source === "claude";
   list.replaceChildren(...items.map((it) => {
     const note = isAI ? noteFor(it.id) : null;
@@ -520,7 +521,32 @@ async function pollNews() {
 }
 
 let siteVersion = null;
-let asofSuffix = "";
+let MODE = "unknown";   // "static" on GitHub Pages, "server" with scripts/serve_dashboard.py
+let CONFIG = {};
+
+const buildAgeMin = (generated, now = Date.now()) =>
+  Math.floor((now - Date.parse(generated.replace(" UTC", "Z").replace(" ", "T"))) / 60000);
+const isStale = (minutes) => minutes > 120;
+const ageText = (m) => (m < 60 ? `${Math.max(0, m)}m` : m < 48 * 60 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`);
+/* Empty states: maintainers on the local server get a hint, visitors get a plain message. */
+const emptyMsg = (serverHint) => (MODE === "server" ? serverHint : "No data yet. Check back later.");
+
+function renderAge() {
+  const el = $("#age");
+  if (!el || !D || !D.meta || !D.meta.generated) return;
+  const m = buildAgeMin(D.meta.generated);
+  el.textContent = `Built ${ageText(m)} ago`;
+  el.classList.toggle("stale", isStale(m));
+  el.title = isStale(m) ? "This page has not been rebuilt for over two hours; figures may be out of date." : `Built ${D.meta.generated}`;
+}
+
+/** Decide the mode before the first render: config.json first, api/config only when not static. */
+async function detectMode() {
+  const cfg = await getJSON("config.json");
+  if (cfg && cfg.mode === "static") { MODE = "static"; CONFIG = cfg; return; }
+  const server = await getJSON("api/config");
+  if (server) { MODE = "server"; CONFIG = server; }
+}
 
 async function pollVersion() {
   try {
@@ -543,19 +569,16 @@ async function getJSON(url) {
 
 /** Local server: poll news.json. Static hosting (GitHub Pages): poll version.json, hide the update button. */
 async function startAutoUpdate() {
-  const server = await getJSON("api/config");
-  if (server) {
-    newsEvery = server.news_every_min || 0;
+  renderAge();
+  setInterval(renderAge, 60 * 1000);
+  if (MODE === "server") {
+    newsEvery = CONFIG.news_every_min || 0;
     if (newsEvery) { await pollNews(); setInterval(pollNews, 60 * 1000); }
     else newsMeta();
     return;
   }
-  const cfg = await getJSON("config.json");
-  if (cfg && cfg.mode === "static") {
-    newsEvery = cfg.auto_every_min || 30;
-    $("#refresh").hidden = true;
-    asofSuffix = ` · auto-updates every ${newsEvery} min`;
-    renderTop();
+  if (MODE === "static") {
+    newsEvery = CONFIG.auto_every_min || 30;
     newsMeta();
     await pollVersion();
     setInterval(pollVersion, 2 * 60 * 1000);
@@ -579,7 +602,7 @@ const GROUPS = [
 ];
 function renderParticipants() {
   const P = D.participants, box = $("#groups");
-  if (!P || P.error) { box.replaceChildren(h("p", { class: "supply-line" }, `On-chain data could not be loaded: ${P ? P.error : "missing"}.`)); return; }
+  if (!P || P.error) { box.replaceChildren(h("p", { class: "supply-line" }, emptyMsg(`On-chain data could not be loaded: ${P ? P.error : "missing"}.`))); return; }
   $("#part-meta").textContent = `On-chain, ${longDate(parseDay(P.asof))}`;
   const sx = P.series.dates.map(parseDay);
   box.replaceChildren();
@@ -717,7 +740,7 @@ const SIGNALS = { M1: "Miner revenue (Puell)", M2: "Hash rate slowing", E1: "Coi
   N1: "Address activity falling", N2: "Funded-address growth slowing", P0: "Combined score" };
 function renderEvidence() {
   const ev = D.evidence, box = $("#evidence");
-  if (!ev || !ev.strategies) { box.replaceChildren(h("p", { class: "supply-line" }, "Backtest results not found. Run the phase scripts.")); return; }
+  if (!ev || !ev.strategies) { box.replaceChildren(h("p", { class: "supply-line" }, emptyMsg("Backtest results not found. Run the phase scripts."))); return; }
   const passed = ev.strategies.filter((s) => s.verdict.startsWith("PASS")).length;
   const inf = (ev.signals || []).filter((s) => s.verdict === "INFORMATIVE").length;
   const kids = [h("p", { class: "ev-summary" }, h("b", {}, `${passed} of ${ev.strategies.length} trading rules passed. `),
@@ -811,6 +834,10 @@ function wire() {
 }
 
 wire();
-load().then(startAutoUpdate).catch((err) => {
-  status(`The dashboard data could not be loaded: ${err.message}. Start it with: python scripts/serve_dashboard.py`, true);
+detectMode().then(() => {
+  if (MODE !== "server") $("#refresh").hidden = true;
+  return load();
+}).then(startAutoUpdate).catch((err) => {
+  status(MODE === "server" ? `The dashboard data could not be loaded: ${err.message}.`
+    : "No data yet. Check back later.", true);
 });

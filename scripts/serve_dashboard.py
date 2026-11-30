@@ -56,6 +56,9 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/config":
             self._json(200, CONFIG)
             return
+        if self.path.split("?")[0] == "/config.json":  # a leftover static build file must not switch the page to static mode
+            self._json(200, {"mode": "server", **CONFIG})
+            return
         super().do_GET()
 
     def do_POST(self):

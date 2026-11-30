@@ -93,6 +93,23 @@ def test_stamp_assets_adds_content_hashes(tmp_path, monkeypatch):
     assert second.count("app.js?v=") == 1 and second != first
 
 
+def test_public_build_has_no_fallback_reason(tmp_path, monkeypatch):
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    def fake_write_payload(**kwargs):
+        doc = {"meta": {"asof": today, "generated": f"{today} 00:00 UTC"}, "now": {"price": 60000.0},
+               "market": {"price": [1.0] * 4000}, "participants": {"groups": {}},
+               "scenarios": {"fans": {"base": {}}}, "news": {"items": []},
+               "analysis": {"source": "rules", "fallback_reason": "No Claude credentials found."}}
+        (tmp_path / "data.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    monkeypatch.setattr(build_site, "WEB", tmp_path)
+    monkeypatch.setattr(build_site.web_export, "write_payload", fake_write_payload)
+    assert build_site.main(30) == 0
+    d = json.loads((tmp_path / "data.json").read_text(encoding="utf-8"))
+    assert d["analysis"]["source"] == "rules" and "fallback_reason" not in d["analysis"]
+
+
 def test_validate_blocks_broken_builds():
     now = datetime(2026, 11, 28, 3, tzinfo=timezone.utc)
     good = {"meta": {"asof": "2026-11-27"}, "now": {"price": 60000.0}, "market": {"price": [1.0] * 4000},

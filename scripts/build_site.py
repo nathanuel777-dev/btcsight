@@ -66,14 +66,18 @@ def main(every: int, stamp: bool = False) -> int:
     if problems:
         print("build rejected:\n- " + "\n- ".join(problems))
         return 1
+    # setup hints (missing API key and so on) go to the build log, never to the public page
+    reason = d.get("analysis", {}).pop("fallback_reason", None)
+    if reason:
+        print(f"analysis note for maintainers: {reason}")
+        web_export._write_json(WEB / "data.json", d)
     meta = {"generated": d["meta"]["generated"], "asof": d["meta"]["asof"]}
     web_export._write_json(WEB / "version.json", meta)
     web_export._write_json(WEB / "config.json", {"mode": "static", "auto_every_min": every})
     if stamp:
         stamp_assets()
     a = d["analysis"]
-    print(f"built: prices to {meta['asof']}, {len(d['news']['items'])} headlines, "
-          f"analysis by {a['source']}" + (f" ({a.get('fallback_reason')})" if a.get("fallback_reason") else ""))
+    print(f"built: prices to {meta['asof']}, {len(d['news']['items'])} headlines, analysis by {a['source']}")
     return 0
 
 
