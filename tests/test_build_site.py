@@ -104,6 +104,7 @@ def test_public_build_has_no_fallback_reason(tmp_path, monkeypatch):
         (tmp_path / "data.json").write_text(json.dumps(doc), encoding="utf-8")
 
     monkeypatch.setattr(build_site, "WEB", tmp_path)
+    monkeypatch.setattr(build_site, "OUTPUTS", tmp_path)
     monkeypatch.setattr(build_site.web_export, "write_payload", fake_write_payload)
     assert build_site.main(30) == 0
     d = json.loads((tmp_path / "data.json").read_text(encoding="utf-8"))

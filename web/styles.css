@@ -80,12 +80,29 @@ button[disabled] { opacity: .55; cursor: progress; }
     "price price price price price price price price quote quote quote quote"
     "ai ai ai ai ai news news news news part part part"
     "mc mc mc mc mc mc scen scen scen risk risk risk"
+    "val val val val val val val val val val val val"
     "cycle cycle cycle cycle cycle cycle evid evid evid evid evid evid";
-  grid-template-rows: 430px 470px 410px 360px;
+  grid-template-rows: 430px 470px 410px 330px 360px;
 }
 .p-price { grid-area: price; } .p-quote { grid-area: quote; } .p-ai { grid-area: ai; } .p-news { grid-area: news; }
 .p-part { grid-area: part; } .p-mc { grid-area: mc; } .p-scen { grid-area: scen; } .p-risk { grid-area: risk; }
-.p-cycle { grid-area: cycle; } .p-evid { grid-area: evid; }
+.p-cycle { grid-area: cycle; } .p-evid { grid-area: evid; } .p-val { grid-area: val; }
+
+/* Cycle valuation */
+.val-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "note note" "cards chart" "credit credit"; gap: 6px 12px; padding: 8px 10px; }
+.val-note { grid-area: note; margin: 0; color: var(--text-2); font-family: var(--sans); font-size: 12.5px; }
+.val-cards { grid-area: cards; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); min-height: 0; }
+.val-card { background: var(--panel); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.val-card .who { color: var(--muted); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.val-card .v { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.val-card .v small { font-size: 12px; font-weight: 400; margin-left: 8px; }
+.val-card .pct-label { color: var(--text-2); font-size: 12px; }
+.val-chart-wrap { grid-area: chart; display: flex; flex-direction: column; min-height: 0; }
+.val-chart-wrap .mini-head { color: var(--muted); font-size: 11.5px; }
+.val-chart-wrap .chart { flex: 1; min-height: 140px; }
+.val-credit { grid-area: credit; margin: 0; color: var(--dim); font-family: var(--sans); font-size: 11.5px; }
+.val-credit a, .foot a { color: var(--text-2); }
+.val-empty { grid-column: 1 / -1; grid-row: 1 / -1; color: var(--muted); font-family: var(--sans); font-size: 12.5px; margin: 0; }
 
 .panel { background: var(--panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
 .panel > header { display: flex; align-items: center; gap: 10px; height: 30px; flex: none; padding: 0 8px 0 10px; background: var(--head); border-bottom: 1px solid var(--line-2); }
@@ -280,17 +297,21 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
       "ai ai ai news news news"
       "part part mc mc mc mc"
       "scen scen scen risk risk risk"
+      "val val val val val val"
       "cycle cycle cycle cycle cycle cycle"
       "evid evid evid evid evid evid";
-    grid-template-rows: 430px 470px 400px 340px 340px 380px;
+    grid-template-rows: 430px 470px 400px 340px 340px 340px 380px;
   }
 }
 @media (max-width: 760px) {
   .top { height: auto; flex-wrap: wrap; padding: 6px 10px; gap: 6px 12px; }
   .quotes { order: 3; flex-basis: 100%; }
   .tape { top: 0; position: relative; }
-  .grid { grid-template-columns: 1fr; grid-template-areas: "quote" "price" "ai" "news" "part" "mc" "scen" "risk" "cycle" "evid";
-    grid-template-rows: auto 380px 520px 480px auto 360px auto auto 420px auto; }
+  .grid { grid-template-columns: 1fr; grid-template-areas: "quote" "price" "ai" "news" "part" "val" "mc" "scen" "risk" "cycle" "evid";
+    grid-template-rows: auto 380px 520px 480px auto auto 360px auto auto 420px auto; }
+  .val-body { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "note" "cards" "chart" "credit"; }
+  .val-cards { grid-template-columns: 1fr; }
+  .val-chart-wrap .chart { height: 200px; flex: none; }
   .p-part .scroll, .p-scen .scroll, .p-evid .scroll { max-height: none; }
   .cycle-wrap { grid-template-columns: 1fr; }
   .ai-sec { grid-template-columns: 1fr; gap: 2px; }
@@ -305,10 +326,11 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   button, .seg button { min-height: 44px; min-width: 44px; }
   .help { width: 44px; height: 44px; border-radius: 50%; }
   .help-text { position: static; flex: none; }  /* below the wrapped header, never over the close button */
-  .grid { grid-template-rows: auto 440px 560px 520px auto 420px auto auto 460px auto; }
+  .grid { grid-template-rows: auto 440px 560px 520px auto auto 420px auto auto 460px auto; }
   .ai-note, .ai-sec h3, .ai-watch h3, .axis text, .chg small, .chip, .conf, .drivers h3, .drv-why, .ev-block h3,
   .foot, .gauge-label, .grid-table .sub, .grid-table thead th, .grp .foot-line, .grp .val small, .grp .who, .help,
   .legend, .live, .mini-head, .news .new, .news .src, .news .time, .news a.site, .panel .meta, .pct-label, .q .k,
   .seg button, .source-tag, .sources, .supply-line, .tagchip, .tape-item .s, .tape-item .t, .tape-label, .tip,
-  .tv-legend, .vline text, table.kv td small, small, .chart svg text { font-size: 12px; }
+  .tv-legend, .vline text, table.kv td small, small, .chart svg text, .val-card .who, .val-credit,
+  .val-chart-wrap .mini-head { font-size: 12px; }
 }

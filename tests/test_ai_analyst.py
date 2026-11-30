@@ -26,7 +26,7 @@ def payload(trend="down", score=87.0):
                                            "prob_dd_30": 0.68, "prob_dd_50": 0.18, "prob_below_start": 0.38}},
                       "assumptions": {"base": {"drift": 0.15},
                                       "fundamentals": {"drift": 0.23, "tilt": 0.08, "components": [
-                                          {"name": "Valuation", "tilt": 0.118, "why": "cheap"}]}}},
+                                          {"name": "Valuation", "tilt": 0.118, "why": "below its long-run median"}]}}},
         "evidence": {"strategies": [{"id": "S1", "verdict": "FAIL"}]},
     }
 
@@ -94,3 +94,23 @@ def test_analyze_falls_back_and_caches(tmp_path, monkeypatch):
                                                              "source": "claude", "model": "m", "note": ""})
     ai_analyst.analyze(payload(), NEWS, refresh=True)
     assert ai_analyst.analyze(payload(), {"fetched": "later", "items": []})["source"] == "claude"
+
+
+VAL = {"asof": "2026-11-29", "stale": False, "price": 59191.0, "cvdd": 48957.0, "realized_price": 52969.0,
+       "cards": {"mvrv": {"value": 1.117, "chg7d": -0.03, "pct": 0.167},
+                 "mvrv_z": {"value": 0.201, "chg7d": -0.05, "pct": 0.175},
+                 "price_cvdd": {"value": 1.209, "chg7d": -0.04, "pct": 0.017}}}
+
+
+def test_valuation_sentence_says_untested():
+    p = payload() | {"valuation": VAL}
+    fund = next(s["body"] for s in ai_analyst.rule_based(p, NEWS)["sections"] if s["title"] == "Fundamentals")
+    assert "MVRV Z-score 0.20" in fund and "18th percentile" in fund and "untested" in fund
+    brief = ai_analyst.build_brief(p, NEWS)
+    assert "MVRV Z-score 0.20" in brief and "CVDD 48957" in brief and "untested" in brief
+
+
+def test_no_valuation_sentence_when_missing():
+    p = payload() | {"valuation": {"error": "down"}}
+    fund = next(s["body"] for s in ai_analyst.rule_based(p, NEWS)["sections"] if s["title"] == "Fundamentals")
+    assert "CVDD" not in fund and "CVDD" not in ai_analyst.build_brief(p, NEWS)

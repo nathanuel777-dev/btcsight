@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from btc import web_export  # noqa: E402
 
 WEB = ROOT / "web"
+OUTPUTS = ROOT / "outputs"
 
 
 def validate(d: dict, now: datetime) -> list[str]:
@@ -108,12 +109,12 @@ def main(every: int, stamp: bool = False) -> int:
     meta = {"generated": d["meta"]["generated"], "asof": d["meta"]["asof"]}
     web_export._write_json(WEB / "version.json", meta)
     web_export._write_json(WEB / "config.json", {"mode": "static", "auto_every_min": every})
-    v = d.get("valuation", {})
-    if "error" in v:
-        print(f"valuation unavailable: {v['error']}")
+    v = d.get("valuation") or {}
+    if not v.get("cards"):
+        print(f"valuation unavailable: {v.get('error', 'missing')}")
     else:
         try:
-            web_export.bitview.write_manifest(ROOT / "outputs" / "DATA_MANIFEST_BITVIEW.md")
+            web_export.bitview.write_manifest(OUTPUTS / "DATA_MANIFEST_BITVIEW.md")
         except Exception as exc:  # provenance file only; never blocks the data update
             print(f"bitview manifest skipped: {exc}")
     try:

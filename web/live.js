@@ -14,10 +14,10 @@ const LIVE = {
   ws: "wss://data-stream.binance.vision/stream",
   symbol: "BTCUSDT",
   tf: "1d",
-  chart: null, candle: null, volume: null, ma50: null, ma200: null, realized: null,
+  chart: null, candle: null, volume: null, ma50: null, ma200: null, realized: null, cvdd: null,
   bars: [], oldestReached: false, loadingOlder: false,
   socket: null, retries: 0, pollTimer: null, mode: "connecting",
-  show: { ma: true, realized: true, log: true },
+  show: { ma: true, realized: true, cvdd: false, log: true },
   price: null, open24: null, onPrice: [],
 };
 const TF_LABEL = { "1m": "1m", "5m": "5m", "15m": "15m", "1h": "1H", "4h": "4H", "1d": "1D", "1w": "1W" };
@@ -88,6 +88,7 @@ function createLiveChart(el) {
   LIVE.ma50 = line("#f2c14e");
   LIVE.ma200 = line(css("--text-2"), LC.LineStyle.Dashed);
   LIVE.realized = line(css("--model"));
+  LIVE.cvdd = line(css("--cyan"));
   chart.subscribeCrosshairMove(updateLegend);
   chart.timeScale().subscribeVisibleLogicalRangeChange((r) => { if (r && r.from < 15) loadOlder(); });
   LIVE.chart = chart;
@@ -114,15 +115,16 @@ function setOverlays() {
   LIVE.ma50.setData(LIVE.show.ma ? sma(b, 50) : []);
   LIVE.ma200.setData(LIVE.show.ma ? sma(b, 200) : []);
   const daily = !INTRADAY.has(LIVE.tf);
-  LIVE.realized.setData(LIVE.show.realized && daily ? realizedFor(b) : []);
+  LIVE.realized.setData(LIVE.show.realized && daily ? overlayFor(b, "realized") : []);
+  LIVE.cvdd.setData(LIVE.show.cvdd && daily ? overlayFor(b, "cvdd") : []);
   LIVE.candle.setMarkers(daily ? halvingMarkers(b) : []);
 }
 
-/* Realized price from data.json (daily), sampled at each bar's time. */
-function realizedFor(bars) {
-  if (typeof D === "undefined" || !D || !D.market) return [];
+/* A daily series from data.json (realized price, CVDD), sampled at each bar's time. */
+function overlayFor(bars, key) {
+  if (typeof D === "undefined" || !D || !D.market || !D.market[key]) return [];
   const days = D.market.dates.map((d) => Date.parse(d + "T00:00:00Z") / 1000);
-  const vals = D.market.realized;
+  const vals = D.market[key];
   const out = [];
   let last = null, j = 0;
   for (const b of bars) {

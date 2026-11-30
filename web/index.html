@@ -44,10 +44,10 @@
           <button type="button" data-tf="1m">1m</button><button type="button" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h">1H</button><button type="button" data-tf="4h">4H</button><button type="button" data-tf="1d" aria-pressed="true">1D</button><button type="button" data-tf="1w">1W</button>
         </div>
         <div class="seg ind" id="ind" role="group" aria-label="Indicators">
-          <button type="button" data-ind="ma" aria-pressed="true" title="50 and 200 period moving averages">MA</button><button type="button" data-ind="realized" aria-pressed="true" title="Realized price: average cost of all coins (1D and 1W)">Realized</button><button type="button" data-ind="log" aria-pressed="true" title="Logarithmic price scale">Log</button>
+          <button type="button" data-ind="ma" aria-pressed="true" title="50 and 200 period moving averages">MA</button><button type="button" data-ind="realized" aria-pressed="true" title="Realized price: average cost of all coins (1D and 1W)">Realized</button><button type="button" data-ind="cvdd" aria-pressed="false" title="CVDD: cumulative value-days destroyed (1D and 1W)">CVDD</button><button type="button" data-ind="log" aria-pressed="true" title="Logarithmic price scale">Log</button>
         </div>
         <button class="help" type="button" aria-expanded="false" data-help="price">?</button></header>
-      <div class="help-text" id="help-price" hidden>Live candles from Binance (BTC/USDT), updated tick by tick. Pick a timeframe from 1 minute to 1 week. Drag to scroll back in time (older history loads as you go), scroll the wheel to zoom, hover for open, high, low, close and volume. Yellow is the 50-period average, the grey dashed line the 200-period average, and on daily and weekly charts the blue line is the realized price: the average price at which every coin last moved. LIVE means a direct stream; DELAYED means the stream is blocked and the chart refreshes every 10 seconds instead. The other panels use the last daily close.</div>
+      <div class="help-text" id="help-price" hidden>Live candles from Binance (BTC/USDT), updated tick by tick. Pick a timeframe from 1 minute to 1 week. Drag to scroll back in time (older history loads as you go), scroll the wheel to zoom, hover for open, high, low, close and volume. Yellow is the 50-period average, the grey dashed line the 200-period average, and on daily and weekly charts the blue line is the realized price: the average price at which every coin last moved. The CVDD button adds a cyan line: cumulative value-days destroyed, the running sum of coin days destroyed times price, divided by market age in days and a fixed 6,000,000 its author chose in 2019. LIVE means a direct stream; DELAYED means the stream is blocked and the chart refreshes every 10 seconds instead. The other panels use the last daily close.</div>
       <div class="tv-wrap" id="tv-wrap"><div class="tv-legend" id="tv-legend"></div><div class="tv-chart" id="tv-chart" role="img" aria-label="Live bitcoin candlestick chart"></div></div>
       <div class="svg-fallback" id="svg-fallback" hidden>
         <div class="legend" id="price-legend"></div>
@@ -120,6 +120,13 @@
       <div class="help-text" id="help-risk" hidden>How large a bad day tends to be, as a fall in price over the past year. "1 day in 20" is the fall exceeded on about one day in twenty. The 1-in-100 figure is shown two ways: the actual past-year record, and a tail formula (Cornish-Fisher) with the number of days that were worse than it. In testing, none of the three loss models was accurate at both the 1-in-20 and 1-in-100 levels, so treat these as rough sizes. The chart shows 30-day volatility against its four-year median.</div>
       <table class="kv" id="risk-table"></table>
       <div class="chart c-vol" id="vol-chart"></div>
+    </section>
+
+    <section class="panel p-val" aria-labelledby="h-val">
+      <header><h2 id="h-val">Cycle valuation</h2><span class="meta" id="val-meta"></span>
+        <button class="help" type="button" aria-expanded="false" data-help="val">?</button></header>
+      <div class="help-text" id="help-val" hidden>MVRV is market value divided by realized value (what all coins cost when they last moved). MVRV Z-score is market value minus realized value, divided by the spread of market value over all past days. Price / CVDD compares the price with cumulative value-days destroyed. Each bar shows where today sits against every past day since 2010: left is low, right is high. CVDD uses a constant its author picked in 2019. Past lows near it are not evidence for the next one.</div>
+      <div class="val-body" id="val-body"></div>
     </section>
 
     <section class="panel p-cycle" aria-labelledby="h-cycle">

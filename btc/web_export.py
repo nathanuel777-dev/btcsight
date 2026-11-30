@@ -17,6 +17,7 @@ from . import scenarios as sc
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUTS = ROOT / "outputs"
 WEB = ROOT / "web"
+CHART_Z_START = "2011-01-01"
 
 
 def _num(x):
@@ -126,7 +127,8 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
         payload["participants"] = {"error": p.get("error", "no on-chain data")}
     v = snap.get("valuation", {})
     if vframe is not None and "error" not in v:
-        z = vframe["mvrv_z"].dropna()
+        # chart from 2011: in 2010 the spread rests on a few months of prices and Z reaches 1,000+
+        z = vframe["mvrv_z"].loc[CHART_Z_START:].dropna()
         payload["valuation"] = {
             "asof": v["asof"].strftime("%Y-%m-%d"), "stale": bool(v["stale"]),
             "price": _num(v["price"]), "cvdd": _num(v["cvdd"]), "realized_price": _num(v["realized_price"]),
@@ -206,7 +208,7 @@ def _write_json(path: Path, obj) -> None:
 
 
 def write_news(path: Path = WEB / "news.json") -> dict:
-    """Fetch fresh headlines only and write web/news.json. Cheap: no price, on-chain or Claude calls."""
+    """Fetch fresh headlines only and write web/news.json. Light: no price, on-chain or Claude calls."""
     nw = news.load_news(refresh=True)
     _write_json(path, nw)
     return nw

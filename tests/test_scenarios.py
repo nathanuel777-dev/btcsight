@@ -83,6 +83,8 @@ def test_fundamental_overlay_direction_and_cap():
     rich = sc.fundamental_overlay(base)                       # last MVRV far above its median
     cheap = sc.fundamental_overlay(base.assign(mvrv=np.linspace(3.0, 1.0, 800)))
     assert rich["tilt"] < 0 < cheap["tilt"]
+    assert "above its long-run median" in rich["components"][0]["why"]
+    assert "below its long-run median" in cheap["components"][0]["why"]
     assert rich["annual_log_drift"] == round(sc.OVERLAYS["base"]["annual_log_drift"] + rich["tilt"], 4)
     extreme = sc.fundamental_overlay(base.assign(mvrv=np.r_[np.ones(799), 100.0]))
     assert extreme["tilt"] == -sc.FUNDAMENTAL_WEIGHTS["cap"]

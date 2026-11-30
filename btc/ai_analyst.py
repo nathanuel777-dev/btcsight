@@ -71,11 +71,28 @@ Rules:
 - news_notes: for the 6 to 10 most relevant headlines, give the id, whether it is supportive, negative or
   neutral for BTC, and a one-sentence note on why.
 - confidence reflects how clear the picture is, and is rarely high.
-- Never give personal financial advice or tell the reader to buy or sell."""
+- Never give personal financial advice or tell the reader to buy or sell.
+- Never judge bitcoin's price as too low or too high, and never present any reading as a zone or a signal
+  to enter or exit. Describe valuation readings by their percentile against their own history only."""
 
 
 def _cache_path():
     return DATA_DIR / CACHE
+
+
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def valuation_sentence(v: dict | None) -> str | None:
+    """One neutral sentence on the cycle valuation readings, or None when they are missing."""
+    if not v or "cards" not in v:
+        return None
+    c = v["cards"]
+    pc = lambda k: "n/a" if c[k]["pct"] is None else _ordinal(round(c[k]["pct"] * 100)) + " percentile"
+    return (f"Cycle valuation (Bitview data, {v['asof']}): MVRV Z-score {c['mvrv_z']['value']:.2f} "
+            f"({pc('mvrv_z')} of its history), price {c['price_cvdd']['value']:.2f}x CVDD {v['cvdd']:.0f} "
+            f"({pc('price_cvdd')}). These readings move together and are untested here as a guide to future returns.")
 
 
 def build_brief(payload: dict, news: dict, max_items: int = 40) -> str:
@@ -100,6 +117,9 @@ def build_brief(payload: dict, news: dict, max_items: int = 40) -> str:
             f"funded addresses {g['network']['funded_addr_growth90']:+.2%} over 90 days.",
             f"Supply: inflation {g['supply']['inflation_ann']:.2%} a year.",
         ]
+    vs = valuation_sentence(payload.get("valuation"))
+    if vs:
+        lines.append(vs)
     lines.append("Monte Carlo 12-month cases (resampled history, assumed drift; ranges, not forecasts):")
     for k, s in S["summary"].items():
         a = S["assumptions"].get(k, {})
@@ -148,6 +168,9 @@ def rule_based(payload: dict, news: dict) -> dict:
                 f"Miner revenue is {g['miners']['puell']:.2f}x its yearly norm. "
                 + (f"Together these tilt the fundamentals case by {f.get('tilt', 0):+.2f} log points a year versus base."
                    if f else ""))
+    vs = valuation_sentence(payload.get("valuation"))
+    if vs:
+        fund = (fund + " " + vs) if fund != "On-chain data is unavailable." else vs
     items = news.get("items", [])
     top = Counter(t for it in items[:40] for t in it.get("topics", [])).most_common(3)
     if not items:

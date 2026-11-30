@@ -41,6 +41,7 @@ const ordinal = (n) => {
   const t = n % 100;
   return n + (t >= 11 && t <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
 };
+const pctLabel = (p) => (p == null || Number.isNaN(p) ? "n/a" : ordinal(Math.round(p * 100)));
 const dirClass = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
 const parseDay = (s) => Date.parse(s + "T00:00:00Z");
 const longDate = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -365,6 +366,7 @@ function renderPrice() {
     { name: "Price", color: token("--price") },
     { name: "200-day average", color: token("--muted"), dash: true },
     { name: "Realized price (average holder cost)", color: token("--model") },
+    ...(mk.cvdd && mk.cvdd.some((v) => v != null) ? [{ name: "CVDD", color: token("--cyan") }] : []),
   ]);
   $("#price-meta").textContent = "Daily close, log scale";
   const halvings = D.halvings.map((s) => ({ x: parseDay(s), label: "HALVING" }));
@@ -381,6 +383,8 @@ function renderPrice() {
         { name: "Price", values: mk.price.slice(i0), color: token("--price"), width: 1.6, fmt: usd$ },
         { name: "200-day avg", values: mk.ma200.slice(i0), color: token("--muted"), width: 1.1, dash: "4 3", fmt: usd$ },
         { name: "Realized", values: mk.realized.slice(i0), color: token("--model"), width: 1.4, fmt: usd$ },
+        ...(mk.cvdd && mk.cvdd.some((v) => v != null)
+          ? [{ name: "CVDD", values: mk.cvdd.slice(i0), color: token("--cyan"), width: 1.1, fmt: usd$ }] : []),
       ],
     };
   });
@@ -637,6 +641,54 @@ function renderParticipants() {
     (D.etf ? `Spot ETFs: ${D.etf.net_30d_usd_m >= 0 ? "+" : MINUS}$${Math.abs(D.etf.net_30d_usd_m).toFixed(0)}m over 30 days.` : "ETF flows, futures positioning and holder age groups are not covered (no free source).")));
 }
 
+/* ---------- cycle valuation ---------- */
+const VAL_CARDS = [
+  { key: "mvrv", name: "MVRV", fmt: (v) => v.toFixed(2) },
+  { key: "mvrv_z", name: "MVRV Z-score", fmt: (v) => v.toFixed(2) },
+  { key: "price_cvdd", name: "Price / CVDD", fmt: (v) => v.toFixed(2) + "×" },
+];
+const BITVIEW_CREDIT = () => [
+  "Data: ", h("a", { href: "https://bitview.space", target: "_blank", rel: "noopener" }, "Bitview (bitview.space)"), ", ",
+  h("a", { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" }, "CC BY 4.0"),
+  ". Percentiles computed by us.",
+];
+function renderValuation() {
+  const V = D.valuation, box = $("#val-body");
+  if (!V || V.error) {
+    $("#val-meta").textContent = "";
+    box.replaceChildren(h("p", { class: "val-empty" }, "Valuation data unavailable."));
+    return;
+  }
+  $("#val-meta").textContent = V.stale ? `Cached, data to ${longDate(parseDay(V.asof))}` : `Daily, ${longDate(parseDay(V.asof))}`;
+  const cards = VAL_CARDS.map((c) => {
+    const card = V.cards[c.key] || {};
+    const p = card.pct;
+    const bar = h("div", { class: "pct", role: "img", "aria-label": `${pctLabel(p)} percentile since 2010` }, h("b"));
+    if (p == null) bar.firstChild.hidden = true; else bar.firstChild.style.left = (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + "%";
+    const chg = card.chg7d;
+    return h("div", { class: "val-card" },
+      h("div", { class: "who" }, c.name),
+      h("div", { class: "v" }, card.value == null ? "n/a" : c.fmt(card.value),
+        h("small", { class: dirClass(chg) }, chg == null ? "7d n/a" : `7d ${chg > 0 ? "+" : chg < 0 ? MINUS : ""}${Math.abs(chg).toFixed(2)}`)),
+      bar,
+      h("div", { class: "pct-label" }, p == null ? "Percentile n/a" : `${pctLabel(p)} percentile since 2010`),
+      h("div", { class: "foot-line" }, h("span", { class: "chip none" }, "NOT TESTED")));
+  });
+  const zc = h("div", { class: "chart", id: "val-chart" });
+  box.replaceChildren(
+    h("p", { class: "val-note" }, "These three readings move together (rank correlation 0.91 to 0.995, 2015 to 2025). Read them as one view."),
+    h("div", { class: "val-cards" }, cards),
+    h("div", { class: "val-chart-wrap" }, h("div", { class: "mini-head" }, `MVRV Z-score since ${V.series.dates[0].slice(0, 4)} (2010 left out: too few days for a stable spread)`), zc),
+    h("p", { class: "val-credit" }, BITVIEW_CREDIT()),
+  );
+  const xs = V.series.dates.map(parseDay);
+  chart(zc, () => ({
+    x: xs, yFmt: (v) => v.toFixed(1), label: "MVRV Z-score",
+    series: [{ name: "MVRV Z", values: V.series.mvrv_z, color: token("--cyan"), width: 1.2, fmt: (v) => (v == null ? "n/a" : v.toFixed(2)) }],
+    refY: [{ y: 0, label: "0" }],
+  }));
+}
+
 function renderMC() {
   const S = D.scenarios;
   if (!S.fans[scenario]) scenario = "base";
@@ -780,8 +832,9 @@ function renderEvidence() {
 
 function renderAll() {
   renderTop(); renderTape(); renderPrice(); renderQuote(); renderAI(); renderNews(); renderParticipants();
-  renderMC(); renderScenarios(); renderRisk(); renderCycles(); renderEvidence();
-  $("#foot").textContent = `Sources: ${D.meta.sources.join("; ")}; news from ${Object.keys((D.news && D.news.status) || {}).join(", ")}. Built ${D.meta.generated}. Commentary and ranges, not investment advice.`;
+  renderValuation(); renderMC(); renderScenarios(); renderRisk(); renderCycles(); renderEvidence();
+  const foot = `Sources: ${D.meta.sources.join("; ")}; news from ${Object.keys((D.news && D.news.status) || {}).join(", ")}. Built ${D.meta.generated}. Commentary and ranges, not investment advice.`;
+  $("#foot").replaceChildren(foot, ...(D.valuation && !D.valuation.error ? [" Valuation values derived from Bitview. ", ...BITVIEW_CREDIT()] : []));
 }
 
 /* ---------- data and controls ---------- */

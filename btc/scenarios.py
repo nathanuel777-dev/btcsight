@@ -86,7 +86,8 @@ def fundamental_overlay(desc: pd.DataFrame, base: dict | None = None,
     comps = [
         {"name": "Valuation", "tilt": -weights["valuation"] * val_gap,
          "why": f"MVRV {last['mvrv']:.2f} vs long-run median {med_mvrv:.2f}: "
-                + ("cheaper than usual, small upward tilt." if val_gap < 0 else "richer than usual, small downward tilt.")},
+                + ("below its long-run median, small upward tilt." if val_gap < 0
+                   else "above its long-run median, small downward tilt.")},
         {"name": "New supply", "tilt": -weights["supply"] * float(last["inflation_ann"]),
          "why": f"Issuance adds {last['inflation_ann']:.2%} a year that buyers must absorb."},
         {"name": "Exchange flows", "tilt": float(np.clip(-weights["flows"] * chg_ann, -0.1, 0.1)),
