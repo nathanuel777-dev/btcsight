@@ -701,9 +701,9 @@ function renderCycles() {
     label: "Price relative to halving day", vlines: [{ x: cy.day, label: "TODAY" }], refY: [{ y: 1 }],
     series: keys.map((k) => ({ name: k, values: C.paths[k], color: colors[k] || token("--text-2"), width: k === "2024" ? 1.7 : 1.2 })),
   }));
-  table($("#cycle-table"), ["Halving", "Peak", "Days", "Fall after"],
+  table($("#cycle-table"), ["Halving", "Peak", "Days", "Worst fall"],
     C.stats.map((s) => ({ cells: [s.halving.slice(0, 4), `${s.peak_multiple.toFixed(1)}×`, s.days_to_peak.toLocaleString("en-US"),
-      h("span", { class: "down" }, neg(pct(s.drawdown_from_peak)) + (s.complete ? "" : "*"))] })));
+      h("span", { class: "down" }, neg(pct(s.max_drawdown)) + (s.complete ? "" : "*"))] })));
   const cur = C.stats[C.stats.length - 1];
   $("#cycle-note").textContent = `Peak is the highest price within each cycle as a multiple of the halving-day price. ` +
     `* The current cycle is not finished: its peak so far came ${cur.days_to_peak} days in, and price now sits ` +

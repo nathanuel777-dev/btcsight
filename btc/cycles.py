@@ -41,7 +41,7 @@ def cycle_paths(close: pd.Series) -> pd.DataFrame:
 
 
 def cycle_stats(close: pd.Series) -> pd.DataFrame:
-    """Per-cycle facts: peak multiple, days to peak, drawdown after peak, current status."""
+    """Per-cycle facts: peak multiple, days to peak, worst fall from a high inside the cycle, current status."""
     rows = []
     for i, h in enumerate(HALVINGS):
         if close.index[0] > h:
@@ -52,13 +52,12 @@ def cycle_stats(close: pd.Series) -> pd.DataFrame:
             continue
         base = seg.iloc[0]
         peak_date = seg.idxmax()
-        after = seg[seg.index >= peak_date]
         rows.append({
             "halving": h.date(),
             "price_at_halving": base,
             "peak_multiple": seg.max() / base,
             "days_to_peak": (peak_date - h).days,
-            "drawdown_from_peak": after.min() / seg.max() - 1,
+            "max_drawdown": float((seg / seg.cummax() - 1).min()),
             "last_vs_halving": seg.iloc[-1] / base,
             "days_in_cycle": (seg.index[-1] - h).days,
             "complete": i + 1 < len(HALVINGS),
