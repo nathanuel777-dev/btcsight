@@ -42,6 +42,14 @@ def _csv(name: str) -> pd.DataFrame | None:
     return pd.read_csv(p) if p.exists() else None
 
 
+def failed_counts(path: Path = OUTPUTS / "criteria.csv") -> dict[str, int]:
+    """How many of the five pre-registered pass criteria each strategy failed."""
+    if not path.exists():
+        return {}
+    df = pd.read_csv(path).set_index("strategy")
+    return {s: int((~row.astype(str).str.lower().eq("true")).sum()) for s, row in df.iterrows()}
+
+
 def _signal_verdicts() -> dict:
     """Best verdict per participant signal across horizons (INFORMATIVE > WEAK > NONE)."""
     t = _csv("participant_tests.csv")
@@ -143,6 +151,7 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
     if t is not None:
         ev["strategies"] = [{
             "id": row["strategy"], "verdict": row["verdict"],
+            "failed": failed_counts(OUTPUTS / "criteria.csv").get(row["strategy"]),
             "excess": _num(row["boot_excess_ann"]),
             "excess_ci": [_num(row["boot_excess_ci_lo"]), _num(row["boot_excess_ci_hi"])],
             "shift_p": _num(row["shift_p_sharpe"]), "wins": int(row["subperiod_wins"]),

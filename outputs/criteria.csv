@@ -1,0 +1,4 @@
+strategy,a_shift_p,b_boot_lo,c_dd,d_30bps,e_3of4
+S1,False,True,False,True,False
+S2,False,False,False,True,False
+S3,False,False,False,True,False

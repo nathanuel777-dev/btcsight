@@ -51,6 +51,12 @@ def test_off_topic_coins_dropped(title, ok):
     assert news.relevant(news.tag({"title": title, "link": "x", "kind": "crypto", "source": "CoinDesk"})) is ok
 
 
+def test_failed_counts_from_published_criteria():
+    from btc import web_export
+    path = Path(__file__).resolve().parents[1] / "outputs" / "criteria.csv"
+    assert web_export.failed_counts(path) == {"S1": 3, "S2": 4, "S3": 4}
+
+
 def test_simple_loss_and_exceedances():
     assert risk.to_simple_loss(0.095704) == pytest.approx(0.091267, abs=1e-6)
     r = pd.Series([-0.2, -0.05, 0.01, np.nan])

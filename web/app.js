@@ -427,6 +427,7 @@ function renderQuote() {
     series: [{ name: "Price", values: p90, color: token("--price"), width: 1.3, fmt: usd$ },
       { name: "200-day avg", values: mk.ma200.slice(k), color: token("--muted"), width: 1, dash: "3 3", fmt: usd$ }],
   }));
+  $("#quote-meta").textContent = `Price: live · figures below: daily close, ${longDate(parseDay(D.meta.asof))}`;
   $("#q-risk").textContent = `${Math.round(rk.risk_score)} / 100`;
   $("#q-gauge").style.left = Math.max(0, Math.min(100, rk.risk_score)) + "%";
 }
@@ -751,7 +752,8 @@ function renderEvidence() {
     `${inf} of ${(ev.signals || []).length} participant signal tests were informative. Buy and hold fell as far as ${neg(pct(ev.b0_maxdd))}; no rule cut that by the required 30% while beating a no-timing twin.`)];
   const t1 = h("table", { class: "grid-table" });
   table(t1, ["Rule", "Result", "Extra return/yr", "Worst fall"], ev.strategies.map((s) => ({
-    cells: [RULES[s.id] || s.id, chipFor(s.verdict),
+    cells: [RULES[s.id] || s.id,
+      s.failed != null && s.verdict === "FAIL" ? h("span", { class: "chip fail" }, `Failed ${s.failed} of 5`) : chipFor(s.verdict),
       h("span", { class: dirClass(s.excess) }, signed(s.excess), h("span", { class: "sub" }, `90%: ${signed(s.excess_ci[0])} to ${signed(s.excess_ci[1])}`)),
       neg(pct(s.maxdd))],
   })));
