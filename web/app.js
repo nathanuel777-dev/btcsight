@@ -617,7 +617,8 @@ function renderMC() {
     b.addEventListener("click", () => { scenario = k; renderMC(); renderScenarios(); });
     return b;
   }));
-  $("#mc-meta").textContent = `${S.fans[scenario].p50.length - 1} days · vol ${pct(S.vol_anchor)}`;
+  const caseVol = S.summary[scenario] && S.summary[scenario].target_vol != null ? S.summary[scenario].target_vol : S.vol_anchor;
+  $("#mc-meta").textContent = `${S.fans[scenario].p50.length - 1} days · vol ${pct(caseVol)}`;
   legend($("#fan-legend"), [
     { name: "Past year", color: token("--price") }, { name: "Median path", color: token("--model") },
     { name: "Middle 50%", color: token("--model-a"), area: true }, { name: "90% of paths", color: token("--model-b"), area: true },

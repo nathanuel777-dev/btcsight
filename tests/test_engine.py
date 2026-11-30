@@ -34,6 +34,7 @@ def test_snapshot_on_synthetic_data(monkeypatch, tmp_path, _oc):
     assert s["risk"]["var99_breaches_365"] == risk.exceedances(r.iloc[-365:], cf_log)
     assert s["risk"]["var99_1d_hist_365"] == pytest.approx(risk.to_simple_loss(risk.var_historical(r.iloc[-365:], 0.99)))
     assert set(s["scenarios"]["by_name"]) == {"bear", "base", "bull", "fundamentals"}
+    assert s["scenarios"]["by_name"]["bear"]["target_vol"] == pytest.approx(1.25 * s["scenarios"]["vol_anchor"])
     f = s["scenarios"]["overlays"]["fundamentals"]
     assert abs(f["tilt"]) <= 0.25 and len(f["components"]) == 4
     assert s["evidence"] == {"strategies": {"S1": "FAIL"}}

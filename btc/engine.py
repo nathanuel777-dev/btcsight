@@ -91,7 +91,7 @@ def snapshot(refresh: bool = False, n_paths: int = 5000, with_scenarios: bool = 
         snap["scenarios"] = {
             "overlays": overlays,
             "vol_anchor": res["anchor_vol"],
-            "by_name": {k: v["summary"] for k, v in res["results"].items()},
+            "by_name": {k: {**v["summary"], "target_vol": v["target_vol"]} for k, v in res["results"].items()},
             "fans": {k: sc.fan(v["prices"]) for k, v in res["results"].items()},
         }
     snap["evidence"] = evidence()
