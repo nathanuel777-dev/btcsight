@@ -137,3 +137,11 @@ def test_validate_blocks_broken_builds():
     broken = json.loads(json.dumps(good)) | {"participants": {"error": "timeout"}, "now": {"price": None}}
     problems = build_site.validate(broken, now)
     assert any("on-chain" in p for p in problems) and any("price" in p for p in problems)
+
+
+def test_valuation_error_never_blocks_a_build():
+    now = datetime(2026, 11, 28, 3, tzinfo=timezone.utc)
+    d = {"meta": {"asof": "2026-11-27"}, "now": {"price": 60000.0}, "market": {"price": [1.0] * 4000},
+         "participants": {"groups": {}}, "scenarios": {"fans": {"base": {}}}, "analysis": {"source": "rules"},
+         "valuation": {"error": "bitview down"}}
+    assert build_site.validate(d, now) == []

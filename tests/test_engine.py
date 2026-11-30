@@ -12,6 +12,10 @@ from btc import engine  # noqa: E402
 from test_participants import oc as _oc  # noqa: E402,F401  (fixture reuse)
 
 
+def _offline_bitview(refresh=False):
+    raise RuntimeError("offline test")
+
+
 def test_snapshot_on_synthetic_data(monkeypatch, tmp_path, _oc):
     idx = pd.date_range("2014-09-17", periods=len(_oc), freq="D")
     rng = np.random.default_rng(3)
@@ -22,6 +26,7 @@ def test_snapshot_on_synthetic_data(monkeypatch, tmp_path, _oc):
     monkeypatch.setattr(engine.onchain, "load_onchain", lambda refresh=False: oc)
     monkeypatch.setattr(engine.onchain, "load_etf_flows", lambda: None)
     monkeypatch.setattr(engine, "OUTPUTS", tmp_path)
+    monkeypatch.setattr(engine.bitview, "load_with_fallback", _offline_bitview)
     pd.DataFrame({"strategy": ["S1"], "verdict": ["FAIL"]}).to_csv(tmp_path / "tests.csv", index=False)
 
     s = engine.snapshot(n_paths=200)
@@ -54,6 +59,7 @@ def test_snapshot_reports_onchain_failure(monkeypatch, tmp_path):
     monkeypatch.setattr(engine.onchain, "load_onchain", boom)
     monkeypatch.setattr(engine.onchain, "load_etf_flows", lambda: None)
     monkeypatch.setattr(engine, "OUTPUTS", tmp_path)
+    monkeypatch.setattr(engine.bitview, "load_with_fallback", _offline_bitview)
     s = engine.snapshot(with_scenarios=False)
     assert s["participants"] == {"error": "api down"}
     assert s["evidence"] == {}

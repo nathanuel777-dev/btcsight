@@ -98,3 +98,44 @@ def test_load_rejects_series_that_disagree(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="cvdd"):
         bitview.load_bitview(refresh=True, get=fake_api(df))
     assert not (tmp_path / bitview.CACHE).exists()
+
+
+def _cache(tmp_path, monkeypatch, end):
+    monkeypatch.setattr(data, "DATA_DIR", tmp_path)
+    raw_frame(end=end, n=400).to_csv(tmp_path / bitview.CACHE)
+
+
+def _offline(url):
+    raise OSError("offline")
+
+
+def test_fallback_uses_fresh_cache_without_network(tmp_path, monkeypatch):
+    yesterday = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.Timedelta(days=1)
+    _cache(tmp_path, monkeypatch, yesterday)
+    df, stale = bitview.load_with_fallback(refresh=True, get=_offline)
+    assert df.index[-1] == yesterday and stale is False
+
+
+def test_fallback_returns_old_cache_as_stale(tmp_path, monkeypatch):
+    old = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.Timedelta(days=5)
+    _cache(tmp_path, monkeypatch, old)
+    df, stale = bitview.load_with_fallback(refresh=False, get=_offline)
+    assert df.index[-1] == old and stale is True
+
+
+def test_fallback_raises_without_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "DATA_DIR", tmp_path)
+    with pytest.raises(OSError):
+        bitview.load_with_fallback(refresh=False, get=_offline)
+
+
+def test_manifest_lists_source_versions_and_hash(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "DATA_DIR", tmp_path)
+    today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+    df = raw_frame(end=today, n=4200)
+    api = fake_api(df)
+    bitview.load_bitview(refresh=True, get=lambda url: {**api(url), "version": 7})
+    out = tmp_path / "MANIFEST.md"
+    bitview.write_manifest(out)
+    text = out.read_text(encoding="utf-8")
+    assert bitview.SOURCE in text and "SHA256" in text and "mvrv_z: 7" in text

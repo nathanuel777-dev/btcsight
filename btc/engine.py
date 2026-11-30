@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import cycles, data, onchain, risk
+from . import bitview, cycles, data, onchain, risk, valuation
 from . import participants as pt
 from . import scenarios as sc
 
@@ -80,6 +80,13 @@ def snapshot(refresh: bool = False, n_paths: int = 5000, with_scenarios: bool = 
         overlays["fundamentals"] = sc.fundamental_overlay(pt.descriptive(oc))
     except Exception as exc:  # network or API change: report the gap instead of guessing
         snap["participants"] = {"error": str(exc)}
+    try:
+        vraw, stale = bitview.load_with_fallback(refresh=refresh)
+        vframe = valuation.readings(vraw)
+        snap["valuation"] = {**valuation.latest(vframe), "stale": stale}
+        snap["valuation_frame"] = vframe
+    except Exception as exc:  # Bitview down or changed shape: the rest of the page still builds
+        snap["valuation"] = {"error": str(exc)}
     etf = onchain.load_etf_flows()
     snap["etf_flows"] = None if etf is None else {
         "last_date": etf.index[-1], "net_5d_usd_m": float(etf["net_flow_usd_m"].iloc[-5:].sum()),

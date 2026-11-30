@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import ai_analyst, cycles, data, engine, news, onchain, risk
+from . import ai_analyst, bitview, cycles, data, engine, news, onchain, risk
 from . import participants as pt
 from . import scenarios as sc
 
@@ -87,6 +87,9 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
         market["realized"] = float("nan")
         part_series = None
 
+    vframe = snap.pop("valuation_frame", None)
+    market["cvdd"] = float("nan") if vframe is None else vframe["cvdd"].reindex(close.index)
+
     payload = {
         "meta": {
             "asof": snap["asof"].strftime("%Y-%m-%d"),
@@ -121,6 +124,18 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
         }
     else:
         payload["participants"] = {"error": p.get("error", "no on-chain data")}
+    v = snap.get("valuation", {})
+    if vframe is not None and "error" not in v:
+        z = vframe["mvrv_z"].dropna()
+        payload["valuation"] = {
+            "asof": v["asof"].strftime("%Y-%m-%d"), "stale": bool(v["stale"]),
+            "price": _num(v["price"]), "cvdd": _num(v["cvdd"]), "realized_price": _num(v["realized_price"]),
+            "cards": {k: {kk: _num(vv) for kk, vv in c.items()} for k, c in v["cards"].items()},
+            "series": {"dates": _dates(z.index), "mvrv_z": _series(z)},
+        }
+        payload["meta"]["sources"].append(bitview.SOURCE)
+    else:
+        payload["valuation"] = {"error": v.get("error", "no valuation data")}
     payload["etf"] = None if snap["etf_flows"] is None else {
         k: (v.strftime("%Y-%m-%d") if hasattr(v, "strftime") else _num(v)) for k, v in snap["etf_flows"].items()}
 

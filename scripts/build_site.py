@@ -108,6 +108,14 @@ def main(every: int, stamp: bool = False) -> int:
     meta = {"generated": d["meta"]["generated"], "asof": d["meta"]["asof"]}
     web_export._write_json(WEB / "version.json", meta)
     web_export._write_json(WEB / "config.json", {"mode": "static", "auto_every_min": every})
+    v = d.get("valuation", {})
+    if "error" in v:
+        print(f"valuation unavailable: {v['error']}")
+    else:
+        try:
+            web_export.bitview.write_manifest(ROOT / "outputs" / "DATA_MANIFEST_BITVIEW.md")
+        except Exception as exc:  # provenance file only; never blocks the data update
+            print(f"bitview manifest skipped: {exc}")
     try:
         draw_og(d, WEB / "og.png")
     except Exception as exc:  # a missing share image must not block the data update
