@@ -8,7 +8,7 @@
   --text: #e6e8eb;
   --text-2: #b9c0c9;
   --muted: #8892a0;
-  --dim: #5c6674;
+  --dim: #7d8794;
   --amber: #ffa028;
   --amber-dim: rgba(255, 160, 40, 0.14);
   --up: #33d17a;
@@ -294,4 +294,20 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .p-part .scroll, .p-scen .scroll, .p-evid .scroll { max-height: none; }
   .cycle-wrap { grid-template-columns: 1fr; }
   .ai-sec { grid-template-columns: 1fr; gap: 2px; }
+
+  /* Phone: nothing wider than the screen, 44px touch targets, no text under 12px */
+  .top-right { flex-wrap: wrap; white-space: normal; flex-basis: 100%; gap: 6px 10px; }
+  .clock { display: none; }
+  .panel > header { height: auto; min-height: 44px; flex-wrap: wrap; padding: 6px 10px; row-gap: 6px; }
+  .p-price > header { overflow-x: visible; }
+  .panel .meta { flex-basis: 100%; order: 5; white-space: normal; }
+  .seg { flex-wrap: wrap; }
+  button, .seg button { min-height: 44px; min-width: 44px; }
+  .help { width: 44px; height: 44px; border-radius: 50%; }
+  .grid { grid-template-rows: auto 440px 560px 520px auto 420px auto auto 460px auto; }
+  .ai-note, .ai-sec h3, .ai-watch h3, .axis text, .chg small, .chip, .conf, .drivers h3, .drv-why, .ev-block h3,
+  .foot, .gauge-label, .grid-table .sub, .grid-table thead th, .grp .foot-line, .grp .val small, .grp .who, .help,
+  .legend, .live, .mini-head, .news .new, .news .src, .news .time, .news a.site, .panel .meta, .pct-label, .q .k,
+  .seg button, .source-tag, .sources, .supply-line, .tagchip, .tape-item .s, .tape-item .t, .tape-label, .tip,
+  .tv-legend, .vline text, table.kv td small, small, .chart svg text { font-size: 12px; }
 }
