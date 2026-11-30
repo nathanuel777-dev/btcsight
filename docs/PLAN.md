@@ -78,3 +78,16 @@ Build btc/onchain.py, btc/participants.py, btc/engine.py, scripts/phase6_partici
 - [x] Known gaps written down: ETF flows (no free API), derivatives funding and open interest (exchange APIs unreachable here), holder age cohorts (paid data)
 
 Gate: PARTICIPANTS.md exists, tests green, every verdict follows section 10 without changes.
+
+## Phase 7: Cycle valuation (MVRV Z-score, CVDD)
+
+Build btc/bitview.py, btc/valuation.py, scripts/phase7_valuation.py and the Cycle valuation panel. Follow section 11 of the spec.
+
+- [x] Bitview loader with cache, unfinished-day drop, local recompute check, stale fallback and a data manifest (outputs/DATA_MANIFEST_BITVIEW.md)
+- [x] MVRV Z-score and CVDD with past-only percentiles and a no-lookahead test
+- [x] Section 11 committed before any forward-return statistic (commit 1143fa3); script committed before its one run (commit 993c7ff)
+- [x] Information test of V1 and V2 at 30 and 90 days with Bonferroni over 18 tests, run once
+- [x] outputs/VALUATION.md: all four tests NONE; descriptive split at 2019-04-09 and correlation with H1
+- [x] Panel shows each reading's percentile against its own history, its verdict chip and the Bitview credit; no fixed zones, no combined score
+
+Gate: VALUATION.md exists, tests green, credit visible, no banned words.

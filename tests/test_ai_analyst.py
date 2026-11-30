@@ -114,3 +114,9 @@ def test_no_valuation_sentence_when_missing():
     p = payload() | {"valuation": {"error": "down"}}
     fund = next(s["body"] for s in ai_analyst.rule_based(p, NEWS)["sections"] if s["title"] == "Fundamentals")
     assert "CVDD" not in fund and "CVDD" not in ai_analyst.build_brief(p, NEWS)
+
+
+def test_valuation_sentence_reports_test_result():
+    p = payload() | {"valuation": VAL | {"verdicts": {"mvrv": "NONE", "mvrv_z": "NONE", "price_cvdd": "NONE"}}}
+    s = ai_analyst.valuation_sentence(p["valuation"])
+    assert "untested" not in s and "no link" in s

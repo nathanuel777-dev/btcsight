@@ -652,6 +652,8 @@ const BITVIEW_CREDIT = () => [
   h("a", { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" }, "CC BY 4.0"),
   ". Percentiles computed by us.",
 ];
+const valChip = (v) => (v ? chipFor(v) : h("span", { class: "chip none" }, "NOT TESTED"));
+const valNote = (v) => (!v ? "" : v === "INFORMATIVE" ? "linked to the next 1-3 months" : v === "WEAK" ? "weak link to the next 1-3 months" : "no tested link to the next 1-3 months");
 function renderValuation() {
   const V = D.valuation, box = $("#val-body");
   if (!V || V.error) {
@@ -672,7 +674,8 @@ function renderValuation() {
         h("small", { class: dirClass(chg) }, chg == null ? "7d n/a" : `7d ${chg > 0 ? "+" : chg < 0 ? MINUS : ""}${Math.abs(chg).toFixed(2)}`)),
       bar,
       h("div", { class: "pct-label" }, p == null ? "Percentile n/a" : `${pctLabel(p)} percentile since 2010`),
-      h("div", { class: "foot-line" }, h("span", { class: "chip none" }, "NOT TESTED")));
+      h("div", { class: "foot-line" }, valChip(V.verdicts && V.verdicts[c.key]),
+        h("span", {}, valNote(V.verdicts && V.verdicts[c.key]))));
   });
   const zc = h("div", { class: "chart", id: "val-chart" });
   box.replaceChildren(
@@ -794,14 +797,15 @@ function renderCycles() {
 
 const RULES = { S1: "Hold only above 200-day avg", S2: "Hold only if risk score < 60", S3: "Scale to 40% volatility" };
 const SIGNALS = { M1: "Miner revenue (Puell)", M2: "Hash rate slowing", E1: "Coins onto exchanges", H1: "Holder profit (MVRV)",
-  N1: "Address activity falling", N2: "Funded-address growth slowing", P0: "Combined score" };
+  N1: "Address activity falling", N2: "Funded-address growth slowing", P0: "Combined score",
+  V1: "MVRV Z-score", V2: "Price / CVDD" };
 function renderEvidence() {
   const ev = D.evidence, box = $("#evidence");
   if (!ev || !ev.strategies) { box.replaceChildren(h("p", { class: "supply-line" }, emptyMsg("Backtest results not found. Run the phase scripts."))); return; }
   const passed = ev.strategies.filter((s) => s.verdict.startsWith("PASS")).length;
   const inf = (ev.signals || []).filter((s) => s.verdict === "INFORMATIVE").length;
   const kids = [h("p", { class: "ev-summary" }, h("b", {}, `${passed} of ${ev.strategies.length} trading rules passed. `),
-    `${inf} of ${(ev.signals || []).length} participant signal tests were informative. Buy and hold fell as far as ${neg(pct(ev.b0_maxdd))}; no rule cut that by the required 30% while beating a no-timing twin.`)];
+    `${inf} of ${(ev.signals || []).length} on-chain and valuation signal tests were informative. Buy and hold fell as far as ${neg(pct(ev.b0_maxdd))}; no rule cut that by the required 30% while beating a no-timing twin.`)];
   const t1 = h("table", { class: "grid-table" });
   table(t1, ["Rule", "Result", "Extra return/yr", "Worst fall"], ev.strategies.map((s) => ({
     cells: [RULES[s.id] || s.id,
@@ -817,7 +821,7 @@ function renderEvidence() {
     table(t2, ["Signal", "Best horizon", "Top minus bottom fifth", "Result"], Object.values(best).map((s) => ({
       cells: [SIGNALS[s.id] || s.id, `${s.horizon}d`, h("span", {}, signed(s.diff), h("span", { class: "sub" }, `90%: ${signed(s.ci[0])} to ${signed(s.ci[1])}`)), chipFor(s.verdict)],
     })));
-    kids.push(h("div", { class: "ev-block" }, h("h3", {}, "Participant signals"), t2));
+    kids.push(h("div", { class: "ev-block" }, h("h3", {}, "On-chain and valuation signals"), t2));
   }
   if (ev.holdout) {
     const t3 = h("table", { class: "grid-table" });

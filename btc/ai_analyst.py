@@ -90,9 +90,16 @@ def valuation_sentence(v: dict | None) -> str | None:
         return None
     c = v["cards"]
     pc = lambda k: "n/a" if c[k]["pct"] is None else _ordinal(round(c[k]["pct"] * 100)) + " percentile"
+    ver = v.get("verdicts") or {}
+    if not ver:
+        result = "are untested here as a guide to future returns"
+    elif all(x == "NONE" for x in ver.values()):
+        result = ("showed no link to the next 30 or 90 days of returns in pre-registered tests on 2015 to 2025 data")
+    else:
+        result = "showed at most a weak link to the next 30 or 90 days of returns in pre-registered tests"
     return (f"Cycle valuation (Bitview data, {v['asof']}): MVRV Z-score {c['mvrv_z']['value']:.2f} "
             f"({pc('mvrv_z')} of its history), price {c['price_cvdd']['value']:.2f}x CVDD {v['cvdd']:.0f} "
-            f"({pc('price_cvdd')}). These readings move together and are untested here as a guide to future returns.")
+            f"({pc('price_cvdd')}). These readings move together and {result}.")
 
 
 def build_brief(payload: dict, news: dict, max_items: int = 40) -> str:

@@ -95,3 +95,20 @@ def test_payload_survives_valuation_failure(monkeypatch, tmp_path, _oc):
     assert d["now"]["price"] > 0
     assert all(v is None for v in d["market"]["cvdd"])
     assert not any("Bitview" in s for s in d["meta"]["sources"])
+
+
+def test_valuation_verdicts_reach_cards_and_evidence(monkeypatch, tmp_path, _oc):
+    from test_valuation import raw_frame
+    _patch_all(monkeypatch, tmp_path, _oc,
+               lambda idx: lambda refresh=False: (raw_frame(end=idx[-1], n=len(idx)), False))
+    cols = "signal,participant,horizon,q5_minus_q1_ret,ci_lo,ci_hi,p_bonf,verdict\n"
+    (tmp_path / "participant_tests.csv").write_text(
+        cols + "H1,holders,30,0.01,-0.1,0.1,1.0,NONE\nH1,holders,90,0.02,-0.2,0.2,1.0,NONE\n", encoding="utf-8")
+    (tmp_path / "valuation_tests.csv").write_text(
+        "signal,metric,horizon,q5_minus_q1_ret,ci_lo,ci_hi,p_bonf,verdict\n"
+        "V1,MVRV Z-score,30,0.05,-0.06,0.17,1.0,NONE\nV1,MVRV Z-score,90,0.25,-0.3,0.8,1.0,WEAK\n"
+        "V2,price / CVDD,30,0.01,-0.1,0.13,1.0,NONE\nV2,price / CVDD,90,-0.12,-0.5,0.3,1.0,NONE\n", encoding="utf-8")
+    d = web_export.build_payload(n_paths=200)
+    assert d["valuation"]["verdicts"] == {"mvrv": "NONE", "mvrv_z": "WEAK", "price_cvdd": "NONE"}
+    ids = [s["id"] for s in d["evidence"]["signals"]]
+    assert ids.count("V1") == 2 and ids.count("V2") == 2

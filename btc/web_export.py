@@ -51,9 +51,9 @@ def failed_counts(path: Path = OUTPUTS / "criteria.csv") -> dict[str, int]:
     return {s: int((~row.astype(str).str.lower().eq("true")).sum()) for s, row in df.iterrows()}
 
 
-def _signal_verdicts() -> dict:
-    """Best verdict per participant signal across horizons (INFORMATIVE > WEAK > NONE)."""
-    t = _csv("participant_tests.csv")
+def _signal_verdicts(name: str = "participant_tests.csv") -> dict:
+    """Best verdict per signal across horizons (INFORMATIVE > WEAK > NONE)."""
+    t = _csv(name)
     if t is None:
         return {}
     order = {"INFORMATIVE": 2, "WEAK": 1, "NONE": 0}
@@ -135,6 +135,10 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
             "cards": {k: {kk: _num(vv) for kk, vv in c.items()} for k, c in v["cards"].items()},
             "series": {"dates": _dates(z.index), "mvrv_z": _series(z)},
         }
+        best = {**_signal_verdicts(), **_signal_verdicts("valuation_tests.csv")}
+        tested = {"mvrv": "H1", "mvrv_z": "V1", "price_cvdd": "V2"}
+        if all(s in best for s in tested.values()):
+            payload["valuation"]["verdicts"] = {k: best[s]["verdict"] for k, s in tested.items()}
         payload["meta"]["sources"].append(bitview.SOURCE)
     else:
         payload["valuation"] = {"error": v.get("error", "no valuation data")}
@@ -185,6 +189,12 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
         ev["signals"] = [{"id": r.signal, "participant": r.participant, "horizon": int(r.horizon),
                           "diff": _num(r.q5_minus_q1_ret), "ci": [_num(r.ci_lo), _num(r.ci_hi)],
                           "p_bonf": _num(r.p_bonf), "verdict": r.verdict} for r in q.itertuples()]
+    vt = _csv("valuation_tests.csv")
+    if vt is not None:
+        ev.setdefault("signals", []).extend(
+            {"id": r.signal, "participant": "valuation", "horizon": int(r.horizon),
+             "diff": _num(r.q5_minus_q1_ret), "ci": [_num(r.ci_lo), _num(r.ci_hi)],
+             "p_bonf": _num(r.p_bonf), "verdict": r.verdict} for r in vt.itertuples())
     si = _csv("score_information.csv")
     if si is not None:
         row = si.set_index("metric").loc["Q5 minus Q1: fwd_ret"]
