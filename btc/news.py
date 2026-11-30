@@ -133,7 +133,7 @@ def tag(item: dict) -> dict:
     return item
 
 
-OFF_TOPIC = r"\bxrp\b|\bripple\b|\bsolana\b|\bethereum\b|credit card"
+OFF_TOPIC = r"\bxrp\b|\bripple (labs|['’]s)\b|\bsolana\b|\bethereum\b|credit card"
 NAMES_BTC = r"bitcoin|\bbtc\b"
 
 
@@ -146,7 +146,8 @@ def relevant(item: dict) -> bool:
     text = item["title"].lower()
     if not is_clean_title(item["title"]):
         return False
-    if re.search(OFF_TOPIC, text) and not re.search(NAMES_BTC, text):
+    # other-coin filter applies to crypto feeds only; "credit card" and "ripple" are ordinary words in macro news
+    if item["kind"] != "macro" and re.search(OFF_TOPIC, text) and not re.search(NAMES_BTC, text):
         return False
     if item["kind"] == "macro":
         if not item["source"].isascii():  # Google News mirrors in other scripts repeat wire stories

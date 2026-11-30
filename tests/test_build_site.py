@@ -120,6 +120,13 @@ def test_share_image_is_1200_by_630(tmp_path):
     assert mpimg.imread(out).shape[:2] == (630, 1200)
 
 
+def test_share_image_text_never_invents_a_rule_count():
+    d = {"meta": {"asof": "2026-11-29"}, "now": {"price": 59321.0, "drawdown": -0.52}}
+    assert not any("rules" in line for line in build_site.og_lines(d))
+    d["evidence"] = {"strategies": [{"verdict": "FAIL"}, {"verdict": "FAIL"}, {"verdict": "PASS"}]}
+    assert "1 of 3 rules passed in testing" in build_site.og_lines(d)
+
+
 def test_validate_blocks_broken_builds():
     now = datetime(2026, 11, 28, 3, tzinfo=timezone.utc)
     good = {"meta": {"asof": "2026-11-27"}, "now": {"price": 60000.0}, "market": {"price": [1.0] * 4000},

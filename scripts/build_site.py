@@ -48,6 +48,18 @@ def validate(d: dict, now: datetime) -> list[str]:
 ASSETS = ("styles.css", "live.js", "app.js")
 
 
+def og_lines(d: dict) -> list[str]:
+    """Text for the share image. The rule count appears only when test results are present."""
+    when = datetime.strptime(d["meta"]["asof"], "%Y-%m-%d").strftime("%d %b %Y").lstrip("0")
+    lines = [f"${d['now']['price']:,.0f}", f"Daily close, {when}",
+             f"{d['now']['drawdown'] * 100:.1f}% from the highest close".replace("-", "−")]
+    strategies = d.get("evidence", {}).get("strategies", [])
+    if strategies:
+        passed = sum(1 for s in strategies if str(s.get("verdict", "")).startswith("PASS"))
+        lines.append(f"{passed} of {len(strategies)} rules passed in testing")
+    return lines
+
+
 def draw_og(d: dict, out: Path) -> None:
     """1200x630 share image: last year of daily closes, price, date and the test result."""
     import matplotlib
@@ -60,15 +72,12 @@ def draw_og(d: dict, out: Path) -> None:
     px = [p for p in d["market"]["price"][-365:] if p is not None]
     ax.plot(range(len(px)), px, color=amber, linewidth=2.2)
     ax.axis("off")
-    strategies = d.get("evidence", {}).get("strategies", [])
-    passed = sum(1 for s in strategies if str(s.get("verdict", "")).startswith("PASS"))
-    when = datetime.strptime(d["meta"]["asof"], "%Y-%m-%d").strftime("%d %b %Y").lstrip("0")
+    price, when_line, dd_line, *rules = og_lines(d)
     fig.text(0.05, 0.86, "BTCSIGHT", color=amber, fontsize=26, fontweight="bold")
-    fig.text(0.05, 0.71, f"${d['now']['price']:,.0f}", color=ink, fontsize=44, fontweight="bold")
-    fig.text(0.42, 0.74, f"Daily close, {when}\n{d['now']['drawdown'] * 100:.1f}% from the highest close".replace("-", "−"),
-             color=muted, fontsize=17, linespacing=1.5)
-    fig.text(0.95, 0.86, f"{passed} of {len(strategies) or 3} rules passed in testing", color=ink,
-             fontsize=17, ha="right")
+    fig.text(0.05, 0.71, price, color=ink, fontsize=44, fontweight="bold")
+    fig.text(0.42, 0.74, f"{when_line}\n{dd_line}", color=muted, fontsize=17, linespacing=1.5)
+    if rules:
+        fig.text(0.95, 0.86, rules[0], color=ink, fontsize=17, ha="right")
     fig.savefig(out, dpi=100, facecolor=bg)
     plt.close(fig)
 

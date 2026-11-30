@@ -51,6 +51,13 @@ def test_off_topic_coins_dropped(title, ok):
     assert news.relevant(news.tag({"title": title, "link": "x", "kind": "crypto", "source": "CoinDesk"})) is ok
 
 
+@pytest.mark.parametrize("title", ["Fed decision sends ripple through bond markets",
+                                   "US credit card debt hits record as Fed weighs cuts"])
+def test_macro_headlines_with_common_words_kept(title):
+    item = news.tag({"title": title, "link": "x", "kind": "macro", "source": "Reuters"})
+    assert news.relevant(item) is True
+
+
 def test_failed_counts_from_published_criteria():
     from btc import web_export
     path = Path(__file__).resolve().parents[1] / "outputs" / "criteria.csv"

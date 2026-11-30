@@ -304,6 +304,7 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .seg { flex-wrap: wrap; }
   button, .seg button { min-height: 44px; min-width: 44px; }
   .help { width: 44px; height: 44px; border-radius: 50%; }
+  .help-text { position: static; flex: none; }  /* below the wrapped header, never over the close button */
   .grid { grid-template-rows: auto 440px 560px 520px auto 420px auto auto 460px auto; }
   .ai-note, .ai-sec h3, .ai-watch h3, .axis text, .chg small, .chip, .conf, .drivers h3, .drv-why, .ev-block h3,
   .foot, .gauge-label, .grid-table .sub, .grid-table thead th, .grp .foot-line, .grp .val small, .grp .who, .help,
