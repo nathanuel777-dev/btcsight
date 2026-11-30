@@ -4,6 +4,18 @@
 
 How it stays up to date: `.github/workflows/btcsight.yml` runs `scripts/build_site.py` every 30 minutes. It downloads fresh prices (Yahoo, with CoinMetrics and Binance as fallbacks), on-chain data and news, checks the result, and publishes `web/` to GitHub Pages only if the checks pass. Add a repository secret `ANTHROPIC_API_KEY` to switch the analyst panel from rules to Claude (one call per daily close).
 
+### Reliable scheduling (external trigger)
+
+GitHub's own cron is best-effort: between 2026-11-28 and 2026-11-30 it ran 6 builds where about 90 were due, and the page went 8 hours without an update. The page shows its build age and turns the badge red after 120 minutes, but the fix is an external trigger:
+
+- An external cron service (or any server you run) calls this every 30 minutes:
+  `POST https://api.github.com/repos/nathanuel777-dev/btcsight/actions/workflows/btcsight.yml/dispatches`
+  with headers `Accept: application/vnd.github+json` and `Authorization: Bearer <token>`, and body `{"ref":"main"}`.
+- The token is a fine-grained personal access token for this one repository with **Actions: read and write** and nothing else. Store it only in the cron service. Never commit it and never paste it into chat.
+- Check after 24 hours: `gh run list --workflow btcsight.yml --limit 60` should show at least 40 successful runs, and the page's build age should stay under 120 minutes.
+
+The workflow keeps `workflow_dispatch` for this, and its own schedule stays as a backup.
+
 Bitcoin-only risk, participant, scenario, and backtest engine. Built around BTC specifics: 365-day annualization, halving cycles, fat tails, on-chain data.
 
 It describes the present and gives ranges of outcomes. It does not predict price. Every signal in it has been tested out of sample against a pre-registered bar, and the results are reported whether they help or not.
