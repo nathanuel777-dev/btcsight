@@ -169,7 +169,10 @@ def rule_based(payload: dict, news: dict) -> dict:
     if P and "groups" in P:
         rp = P["groups"]["holders"]["realized_price"]
         watch.insert(1, f"Price versus the average cost of all coins ({rp:,.0f}); below it, most holders are at a loss.")
-        watch.append("Whether exchange balances keep rising (selling pressure) or turn down (accumulation).")
+        if P["groups"]["exchanges"]["chg30_share_of_supply"] < 0:
+            watch.append("Whether exchange balances keep falling (accumulation) or turn up (selling pressure).")
+        else:
+            watch.append("Whether exchange balances keep rising (selling pressure) or turn down (accumulation).")
     notes = [{"id": it["id"], "effect": "neutral", "note": it["why"]} for it in items[:8] if it.get("why")]
     return {"source": "rules", "model": None, "stance": stance, "headline": headline,
             "sections": [{"title": "Market", "body": market}, {"title": "Fundamentals", "body": fund},

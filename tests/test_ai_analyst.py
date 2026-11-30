@@ -45,6 +45,28 @@ def test_rule_based_matches_schema_shape_and_labels_itself():
     assert ai_analyst.rule_based(payload("up", 30.0), {"items": []})["stance"] == "Constructive"
 
 
+def _exchange_watch(p):
+    return [w for w in ai_analyst.rule_based(p, NEWS)["watch"] if "exchange balances" in w]
+
+
+def test_watch_rising_exchange_balances():
+    assert _exchange_watch(payload()) == [
+        "Whether exchange balances keep rising (selling pressure) or turn down (accumulation)."]
+
+
+def test_watch_falling_exchange_balances():
+    p = payload()
+    p["participants"]["groups"]["exchanges"]["chg30_share_of_supply"] = -0.002
+    assert _exchange_watch(p) == [
+        "Whether exchange balances keep falling (accumulation) or turn up (selling pressure)."]
+
+
+def test_watch_without_onchain_has_no_exchange_sentence():
+    p = payload()
+    del p["participants"]
+    assert _exchange_watch(p) == []
+
+
 def test_risk_sentence_gives_both_tail_numbers():
     risks = next(s["body"] for s in ai_analyst.rule_based(payload(), NEWS)["sections"] if s["title"] == "Risks")
     assert "5.7%" in risks and "9.1%" in risks and "1 day" in risks
