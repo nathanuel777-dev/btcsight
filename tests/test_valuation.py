@@ -139,3 +139,23 @@ def test_manifest_lists_source_versions_and_hash(tmp_path, monkeypatch):
     bitview.write_manifest(out)
     text = out.read_text(encoding="utf-8")
     assert bitview.SOURCE in text and "SHA256" in text and "mvrv_z: 7" in text
+
+
+def _phase7():
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / "scripts" / "phase7_valuation.py"
+    spec = importlib.util.spec_from_file_location("phase7_valuation", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("ci_hi,rho,p,expected", [
+    (-0.01, -0.3, 0.001, "INFORMATIVE"),   # 0.001 x 18 = 0.018 < 0.05
+    (-0.01, -0.3, 0.004, "WEAK"),          # 0.004 x 18 = 0.072: Bonferroni fails, CI holds
+    (0.02, -0.3, 0.001, "WEAK"),           # rank holds, CI fails
+    (0.02, 0.3, 0.001, "NONE"),            # wrong sign
+    (0.02, -0.1, 0.5, "NONE"),
+])
+def test_phase7_verdict_uses_bonferroni_18(ci_hi, rho, p, expected):
+    assert _phase7().verdict(ci_hi, rho, p, n_tests=18) == expected
