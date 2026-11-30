@@ -32,9 +32,11 @@ def main(refresh: bool) -> None:
         ("30d realized vol", f"{rk['vol_30d']:.0%}"),
         ("EWMA vol", f"{rk['vol_ewma']:.0%}"),
         ("Vol percentile, 2y", f"{rk['vol_pct_2y']:.0%}"),
-        ("1-day VaR 95%, last 365d", f"{rk['var95_1d_hist_365']:.1%}"),
-        ("1-day CVaR 95%, last 365d", f"{rk['cvar95_1d_hist_365']:.1%}"),
-        ("1-day Cornish-Fisher VaR 99%, last 365d", f"{rk['var99_1d_cf_365']:.1%}"),
+        ("1-day VaR 95%, last 365d (price fall)", f"{rk['var95_1d_hist_365']:.1%}"),
+        ("1-day CVaR 95%, last 365d (price fall)", f"{rk['cvar95_1d_hist_365']:.1%}"),
+        ("1-day VaR 99%, last 365d (price fall)", f"{rk['var99_1d_hist_365']:.1%}"),
+        ("1-day Cornish-Fisher VaR 99%, last 365d (price fall)",
+         f"{rk['var99_1d_cf_365']:.1%} ({rk['var99_breaches_365']} days worse)"),
         ("Vol-target weight at 40%", f"{rk['vol_target_weight_40']:.0%}"),
     ], columns=["measure", "value"]).set_index("measure")
     ret_tbl = pd.DataFrame({"return": {k: f"{v:+.1%}" for k, v in s["returns"].items()}}).T

@@ -159,8 +159,10 @@ def rule_based(payload: dict, news: dict) -> dict:
                           + TOPIC_WHY.get(top[0][0], ""))
     base = S["summary"].get("base", {})
     risks = (f"In the base case, the simulated chance of a 30% fall from a 12-month high is {base.get('prob_dd_30', 0):.0%} "
-             f"and of a 50% fall {base.get('prob_dd_50', 0):.0%}. A typical bad day (1 in 20) is a "
-             f"{rk['var95_1d_hist_365']:.1%} loss, and fat tails make 1-in-100 days closer to {rk['var99_1d_cf_365']:.1%}.")
+             f"and of a 50% fall {base.get('prob_dd_50', 0):.0%}. Over the past year, a bad day (1 in 20) was a "
+             f"{rk['var95_1d_hist_365']:.1%} price fall and a 1-in-100 day a {rk['var99_1d_hist_365']:.1%} fall; "
+             f"a fat-tail formula puts the 1-in-100 day at {rk['var99_1d_cf_365']:.1%}, and "
+             f"{rk['var99_breaches_365']} day{'' if rk['var99_breaches_365'] == 1 else 's'} in the past year fell further than that.")
     watch = [f"A close back above the 200-day average ({rk['ma200']:,.0f})." if down
              else f"A close below the 200-day average ({rk['ma200']:,.0f}).",
              "Whether US inflation and rate expectations firm or ease in the next data releases."]

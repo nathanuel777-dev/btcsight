@@ -94,8 +94,11 @@ with tabs[0]:
         width="stretch")
     st.table(pd.DataFrame({
         "value": [f"{rk['var95_1d_hist_365']:.1%}", f"{rk['cvar95_1d_hist_365']:.1%}",
-                  f"{rk['var99_1d_cf_365']:.1%}", f"{rk['vol_target_weight_40']:.0%}", rk["vol_regime"]],
-    }, index=["1-day VaR 95% (hist, 365d)", "1-day CVaR 95% (hist, 365d)", "1-day VaR 99% (Cornish-Fisher)",
+                  f"{rk['var99_1d_hist_365']:.1%}", f"{rk['var99_1d_cf_365']:.1%}",
+                  f"{rk['vol_target_weight_40']:.0%}", rk["vol_regime"]],
+    }, index=["1-day price fall, 1 in 20 (hist, 365d)", "Average fall on those days",
+              "1-day price fall, 1 in 100 (hist, 365d)",
+              f"Same, Cornish-Fisher ({rk['var99_breaches_365']} days worse)",
               "Vol-target weight at 40%", "Vol regime"]))
     st.caption("Phase 1: no VaR method was calibrated at both 95% and 99%. Treat VaR as a rough size.")
 

@@ -50,6 +50,16 @@ def cvar_historical(r: pd.Series, level: float = 0.95) -> float:
     return float(-tail.mean())
 
 
+def to_simple_loss(log_loss: float) -> float:
+    """Turn a loss measured in log returns into the matching fall in price (0.0957 -> 0.0913)."""
+    return float(1 - np.exp(-log_loss))
+
+
+def exceedances(r: pd.Series, var_log: float) -> int:
+    """Days whose log return was worse than -var_log. Missing days are ignored."""
+    return int((r.dropna() < -var_log).sum())
+
+
 def var_cornish_fisher(r: pd.Series, level: float = 0.95) -> float:
     """VaR adjusted for skew and excess kurtosis. Normal VaR understates BTC tails."""
     r = r.dropna()

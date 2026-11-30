@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -26,6 +27,12 @@ def test_snapshot_on_synthetic_data(monkeypatch, tmp_path, _oc):
     s = engine.snapshot(n_paths=200)
     assert s["price"] == close[-1]
     assert 0 <= s["risk"]["risk_score"] <= 100
+    from btc import risk
+    r = risk.log_returns(px["Close"])
+    cf_log = risk.var_cornish_fisher(r.iloc[-365:], 0.99)
+    assert s["risk"]["var99_1d_cf_365"] == pytest.approx(risk.to_simple_loss(cf_log))
+    assert s["risk"]["var99_breaches_365"] == risk.exceedances(r.iloc[-365:], cf_log)
+    assert s["risk"]["var99_1d_hist_365"] == pytest.approx(risk.to_simple_loss(risk.var_historical(r.iloc[-365:], 0.99)))
     assert set(s["scenarios"]["by_name"]) == {"bear", "base", "bull", "fundamentals"}
     f = s["scenarios"]["overlays"]["fundamentals"]
     assert abs(f["tilt"]) <= 0.25 and len(f["components"]) == 4

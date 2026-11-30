@@ -13,7 +13,8 @@ def payload(trend="down", score=87.0):
         "now": {"price": 61211.0, "ath": 124753.0, "drawdown": -0.51,
                 "returns": {"7d": -0.056, "30d": -0.242, "90d": -0.221, "365d": -0.295},
                 "risk": {"trend": trend, "ma200": 72232.0, "vol_30d": 0.47, "vol_pct_2y": 0.77, "risk_score": score,
-                         "var95_1d_hist_365": 0.036, "var99_1d_cf_365": 0.095},
+                         "var95_1d_hist_365": 0.036, "var99_1d_hist_365": 0.057, "var99_1d_cf_365": 0.091,
+                         "var99_breaches_365": 1},
                 "cycle": {"day": 947, "multiple": 0.94, "prior": {"2016": 5.6, "2020": 1.9}}},
         "participants": {"groups": {
             "holders": {"mvrv": 1.15, "realized_price": 53152.0, "price_vs_realized": 0.15},
@@ -42,6 +43,11 @@ def test_rule_based_matches_schema_shape_and_labels_itself():
     assert [s["title"] for s in out["sections"]] == ["Market", "Fundamentals", "News and macro", "Risks"]
     assert "does not read the articles" in out["note"]
     assert ai_analyst.rule_based(payload("up", 30.0), {"items": []})["stance"] == "Constructive"
+
+
+def test_risk_sentence_gives_both_tail_numbers():
+    risks = next(s["body"] for s in ai_analyst.rule_based(payload(), NEWS)["sections"] if s["title"] == "Risks")
+    assert "5.7%" in risks and "9.1%" in risks and "1 day" in risks
 
 
 def test_brief_contains_numbers_and_headline_ids():

@@ -405,7 +405,7 @@ function renderQuote() {
     row("30 days", signed(r["30d"]), null, dirClass(r["30d"])),
     row("90 days", signed(r["90d"]), null, dirClass(r["90d"])),
     row("1 year", signed(r["365d"]), null, dirClass(r["365d"])),
-    row("All-time high", usd(n.ath), `${neg(pct(n.drawdown))} from it`),
+    row("Highest daily close", usd(n.ath), `${neg(pct(n.drawdown))} from it`),
     row("200-day average", usd(rk.ma200), n.price > rk.ma200 ? "price above" : "price below", n.price > rk.ma200 ? "up" : "down"),
   ];
   if (P) rows.push(row("Realized price", usd(P.holders.realized_price), `holders ${signed(P.holders.price_vs_realized, 0)} on average`));
@@ -672,11 +672,12 @@ function renderRisk() {
   const rk = D.now.risk;
   const row = (k, v, sub) => h("tr", {}, h("th", { scope: "row" }, k), h("td", {}, v, sub ? h("small", {}, sub) : null));
   $("#risk-table").replaceChildren(h("tbody", {},
-    row("Bad day, 1 in 20", neg(pct(-rk.var95_1d_hist_365, 1)), "historical"),
+    row("Bad day, 1 in 20", neg(pct(-rk.var95_1d_hist_365, 1)), "past year, price fall"),
     row("Average of those days", neg(pct(-rk.cvar95_1d_hist_365, 1))),
-    row("Bad day, 1 in 100", neg(pct(-rk.var99_1d_cf_365, 1)), "fat-tail adjusted"),
+    row("Bad day, 1 in 100 (past year)", neg(pct(-rk.var99_1d_hist_365, 1)), "historical"),
+    row("Same, tail formula", neg(pct(-rk.var99_1d_cf_365, 1)),
+      `${rk.var99_breaches_365} day${rk.var99_breaches_365 === 1 ? "" : "s"} worse`),
     row("Fast volatility (EWMA)", pct(rk.vol_ewma)),
-    row("Size for 40% volatility", pct(rk.vol_target_weight_40), "share of capital"),
     row("Risk score", `${Math.round(rk.risk_score)} / 100`, "describes, does not predict")));
   const mk = D.market, i0 = Math.max(0, mk.dates.length - 4 * 365);
   const vol = mk.vol30.slice(i0);
