@@ -39,6 +39,18 @@ def test_news_tags_keep_real_matches(title, topic):
     assert topic in news.tag({"title": title, "link": "x"})["topics"]
 
 
+@pytest.mark.parametrize("title,ok", [("Bitcoin falls ادامه", False), ("Société Générale buys bitcoin", True)])
+def test_clean_titles(title, ok):
+    assert news.is_clean_title(title) is ok
+
+
+@pytest.mark.parametrize("title,ok", [("XRP price jumps", False), ("Bitcoin and XRP slide", True),
+                                      ("XRP ETF sees record inflows", False),
+                                      ("Credit card rewards now pay in crypto", False)])
+def test_off_topic_coins_dropped(title, ok):
+    assert news.relevant(news.tag({"title": title, "link": "x", "kind": "crypto", "source": "CoinDesk"})) is ok
+
+
 def test_simple_loss_and_exceedances():
     assert risk.to_simple_loss(0.095704) == pytest.approx(0.091267, abs=1e-6)
     r = pd.Series([-0.2, -0.05, 0.01, np.nan])

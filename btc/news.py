@@ -133,8 +133,21 @@ def tag(item: dict) -> dict:
     return item
 
 
+OFF_TOPIC = r"\bxrp\b|\bripple\b|\bsolana\b|\bethereum\b|credit card"
+NAMES_BTC = r"bitcoin|\bbtc\b"
+
+
+def is_clean_title(title: str) -> bool:
+    """False when a title carries letters outside Latin scripts (feeds sometimes append junk text)."""
+    return not any(c.isalpha() and ord(c) >= 0x250 for c in title)
+
+
 def relevant(item: dict) -> bool:
     text = item["title"].lower()
+    if not is_clean_title(item["title"]):
+        return False
+    if re.search(OFF_TOPIC, text) and not re.search(NAMES_BTC, text):
+        return False
     if item["kind"] == "macro":
         if not item["source"].isascii():  # Google News mirrors in other scripts repeat wire stories
             return False
