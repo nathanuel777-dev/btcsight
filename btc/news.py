@@ -52,7 +52,7 @@ MAX_AGE_DAYS = 7
 
 # topic -> (keyword pattern, why this kind of news tends to matter for BTC)
 TOPICS = {
-    "ETF flows": (r"\betfs?\b|blackrock|ibit|fidelity|grayscale|spot fund|inflows?|outflows?",
+    "ETF flows": (r"\betfs?\b|blackrock|\bibit\b|fidelity|grayscale|spot fund|\binflows?\b|\boutflows?\b",
                   "ETF flows are the largest visible source of new spot demand since 2024."),
     "Fed and rates": (r"\bfed\b|federal reserve|fomc|rate cut|rate hike|interest rate|powell|monetary policy",
                       "Rate expectations move global liquidity, which BTC has tended to follow."),
@@ -62,13 +62,13 @@ TOPICS = {
                           "A stronger dollar and higher real yields have been headwinds for BTC."),
     "Jobs and growth": (r"jobs report|payrolls|unemployment|\bgdp\b|recession",
                         "Growth data shifts rate expectations and risk appetite."),
-    "Regulation": (r"\bsec\b|regulat|lawsuit|congress|senate|bill\b|stablecoin law|cftc|ban\b",
+    "Regulation": (r"\bsec\b|\bregulat|lawsuit|congress|senate|\bbill\b|stablecoin law|\bcftc\b|\bban(s|ned|ning)?\b",
                    "Rules change who can buy, hold, or list BTC."),
-    "Corporate treasuries": (r"strategy|microstrategy|saylor|treasury compan|corporate (bitcoin|treasur)|balance sheet",
+    "Corporate treasuries": (r"\bmicrostrategy\b|\bsaylor\b|\bmstr\b|\bstrategy(['’]s)? (buys?|bought|purchase|adds?|bitcoin|btc|stock|shares)|treasury compan|corporate (bitcoin|treasur)|bitcoin.{0,30}balance sheet",
                              "Companies buying with borrowed or raised money add demand and leverage."),
     "Mining": (r"\bmin(er|ers|ing|es)\b|hash ?rate|difficulty|halving",
                "Miners are steady sellers; their stress or comfort changes supply pressure."),
-    "Leverage and liquidations": (r"liquidat|leverage|open interest|funding rate|futures|options expiry",
+    "Leverage and liquidations": (r"liquidat|\bleverag|open interest|funding rate|(bitcoin|btc|crypto) (futures|options)|options expir",
                                   "Crowded leverage turns small moves into fast ones."),
     "Security and hacks": (r"hack|exploit|stolen|breach|scam",
                            "Large thefts can force selling and dent confidence."),

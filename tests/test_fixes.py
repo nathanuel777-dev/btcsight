@@ -16,6 +16,29 @@ def test_max_drawdown_counts_falls_before_the_cycle_peak():
     assert cycles.cycle_stats(close).iloc[0]["max_drawdown"] == pytest.approx(-0.75)
 
 
+@pytest.mark.parametrize("title,topic", [
+    ("Law prohibits public funds from buying", "ETF flows"),
+    ("Urban mobility firm raises cash", "Regulation"),
+    ("A new strategy for retirement savers", "Corporate treasuries"),
+    ("Tech stock futures slide before the open", "Leverage and liquidations"),
+])
+def test_news_tags_skip_lookalikes(title, topic):
+    assert topic not in news.tag({"title": title, "link": "x"})["topics"]
+
+
+@pytest.mark.parametrize("title,topic", [
+    ("IBIT sees record inflows", "ETF flows"),
+    ("China bans bitcoin mining again", "Regulation"),
+    ("New bill targets stablecoins", "Regulation"),
+    ("Strategy buys 1,000 more bitcoin", "Corporate treasuries"),
+    ("Michael Saylor hints at another purchase", "Corporate treasuries"),
+    ("Bitcoin futures open interest jumps", "Leverage and liquidations"),
+    ("Over $500M liquidated as bitcoin slides", "Leverage and liquidations"),
+])
+def test_news_tags_keep_real_matches(title, topic):
+    assert topic in news.tag({"title": title, "link": "x"})["topics"]
+
+
 def test_simple_loss_and_exceedances():
     assert risk.to_simple_loss(0.095704) == pytest.approx(0.091267, abs=1e-6)
     r = pd.Series([-0.2, -0.05, 0.01, np.nan])
