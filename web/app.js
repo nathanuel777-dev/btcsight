@@ -37,6 +37,10 @@ const signed = (v, d = 1) => {
   return (v > 0 ? "+" : v < 0 ? MINUS : "") + s + "%";
 };
 const neg = (s) => s.replace(/^-/, MINUS);
+const ordinal = (n) => {
+  const t = n % 100;
+  return n + (t >= 11 && t <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+};
 const dirClass = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
 const parseDay = (s) => Date.parse(s + "T00:00:00Z");
 const longDate = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -411,7 +415,7 @@ function renderQuote() {
   ];
   if (P) rows.push(row("Realized price", usd(P.holders.realized_price), `holders ${signed(P.holders.price_vs_realized, 0)} on average`));
   rows.push(
-    row("30-day volatility", pct(rk.vol_30d), `${Math.round(rk.vol_pct_2y * 100)}th percentile, 2 years`),
+    row("30-day volatility", pct(rk.vol_30d), `${ordinal(Math.round(rk.vol_pct_2y * 100))} percentile, 2 years`),
     row("Halving cycle", `Day ${cy.day}`, `${cy.multiple.toFixed(2)}× the halving price`),
   );
   $("#q-table").replaceChildren(h("tbody", {}, rows));
@@ -618,7 +622,7 @@ function renderParticipants() {
       h("div", { class: "who" }, cfg.who),
       h("div", { class: "val" }, v, h("small", {}, vl)),
       h("div", { class: "state" }, cfg.state(g)),
-      h("div", { class: "row2" }, h("div", {}, bar, h("div", { class: "pct-label" }, `${Math.round(p * 100)}th percentile, ${cfg.pctText}`)), spark),
+      h("div", { class: "row2" }, h("div", {}, bar, h("div", { class: "pct-label" }, `${ordinal(Math.round(p * 100))} percentile, ${cfg.pctText}`)), spark),
       h("div", { class: "foot-line" }, ver ? chipFor(ver.verdict) : null,
         h("span", {}, ver ? (ver.verdict === "WEAK" ? "weak link to the next 1-3 months, likely a long-term trend" : ver.verdict === "INFORMATIVE" ? "linked to the next 1-3 months" : "no tested link to the next 1-3 months") : "not tested"))));
     chart(spark, () => ({
