@@ -132,7 +132,8 @@ def build_payload(refresh: bool = False, n_paths: int = 5000) -> dict:
             "returns": {k: _num(v) for k, v in snap["returns"].items()},
             "conditions": conditions(snap),
             "price_check": _price_check(close, vframe),
-            "risk": {k: _num(v) if not isinstance(v, str) else v for k, v in snap["risk"].items()},
+            "risk": {k: v if isinstance(v, str) else {kk: _num(vv) for kk, vv in v.items()} if isinstance(v, dict) else _num(v)
+                     for k, v in snap["risk"].items()},
             "cycle": {
                 "halving": str(snap["cycle"]["halving"]), "day": int(snap["cycle"]["day_in_cycle"]),
                 "multiple": _num(snap["cycle"]["this_cycle_multiple"]),

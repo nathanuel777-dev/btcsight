@@ -58,6 +58,7 @@ def snapshot(refresh: bool = False, n_paths: int = 5000, with_scenarios: bool = 
                     for k, d in {"7d": 7, "30d": 30, "90d": 90, "365d": 365}.items() if len(close) > d},
         "risk": {
             "risk_score": float(score.iloc[-1]),
+            "parts": {k: float(v) for k, v in risk.risk_parts(close, r).iloc[-1].items()},
             "vol_30d": float(risk.realized_vol(r).iloc[-1]),
             "vol_ewma": float(risk.ewma_vol(r).iloc[-1]),
             "vol_pct_2y": float(reg["vol_pct"]),

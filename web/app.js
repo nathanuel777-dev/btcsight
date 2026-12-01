@@ -52,8 +52,11 @@ function ago(iso) {
   if (mins < 48 * 60) return `${Math.round(mins / 60)}h ago`;
   return `${Math.round(mins / 1440)}d ago`;
 }
-const hhmm = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-const dayShort = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+/* Clock times follow the WIB / UTC switch. Daily-close dates stay UTC days. */
+const TZ_LABEL = { "Asia/Jakarta": "WIB", UTC: "UTC" };
+let TZ = (() => { try { return localStorage.getItem("tz") === "UTC" ? "UTC" : "Asia/Jakarta"; } catch (e) { return "Asia/Jakarta"; } })();
+const hhmm = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+const dayShort = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: TZ });
 
 /* ---------- chart engine ---------- */
 function niceStep(range, target) {
@@ -275,7 +278,8 @@ function chipFor(verdict) {
 function table(el, head, rows) {
   el.replaceChildren(
     h("thead", {}, h("tr", {}, head.map((c) => h("th", { scope: "col" }, c)))),
-    h("tbody", {}, rows.map((r) => h("tr", { class: r.sel ? "sel" : null }, r.cells.map((c, i) => h(i === 0 ? "th" : "td", { scope: i === 0 ? "row" : null }, c))))),
+    h("tbody", {}, rows.map((r) => h("tr", { class: r.sel ? "sel" : null }, r.cells.map((c, i) =>
+      h(i === 0 ? "th" : "td", { scope: i === 0 ? "row" : null, "data-label": i === 0 ? null : head[i] }, c))))),
   );
 }
 
@@ -317,6 +321,7 @@ function noteFor(id) {
   return a && a.news_notes ? a.news_notes.find((x) => x.id === id) : null;
 }
 function renderTape() {
+  if (!$("#tape-track")) return;  // the running ticker was removed in the tabbed layout
   const items = (D.news && D.news.items) || [];
   const track = $("#tape-track");
   if (!items.length) { track.replaceChildren(h("span", { class: "tape-item" }, emptyMsg("No headlines loaded. Use Update data to fetch them."))); return; }
@@ -438,6 +443,10 @@ function renderQuote() {
     : " Cross-check: n/a.");
   $("#q-risk").textContent = `${Math.round(rk.risk_score)} / 100`;
   $("#q-gauge").style.left = Math.max(0, Math.min(100, rk.risk_score)) + "%";
+  const P3 = rk.parts;
+  $("#q-parts").replaceChildren(...(P3 ? [
+    ["Volatility vs 2 years", P3.vol_pct], ["Fall from highest close", P3.dd], ["Trend (below 200-day)", P3.trend],
+  ].map(([k, v]) => h("span", {}, k, h("b", {}, v == null ? "n/a" : String(Math.round(v * 100))))) : []));
 }
 
 function renderAI() {
@@ -531,6 +540,7 @@ async function pollNews() {
     D.news = nw;
     renderNews();
     renderTape();
+    renderRail();
   } catch (err) { /* server not running: keep what is on screen */ }
 }
 
@@ -644,6 +654,87 @@ function renderParticipants() {
   const s = P.groups.supply;
   box.append(h("p", { class: "supply-line" }, `Supply: ${Math.round(s.supply_btc).toLocaleString("en-US")} BTC mined, ${Math.round(s.remaining_to_cap_btc).toLocaleString("en-US")} left. New coins add ${pct(s.inflation_ann, 2)} a year. ` +
     (D.etf ? `Spot ETFs: ${D.etf.net_30d_usd_m >= 0 ? "+" : MINUS}$${Math.abs(D.etf.net_30d_usd_m).toFixed(0)}m over 30 days.` : "ETF flows, futures positioning and holder age groups are not covered (no free source).")));
+}
+
+/* ---------- overview ---------- */
+const lastIdx = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
+const rankPct = (arr, v) => { const xs = arr.filter((x) => x != null); return v == null || !xs.length ? null : xs.filter((x) => x <= v).length / xs.length; };
+const pts = (d) => (d == null ? "n/a" : `${d > 0 ? "+" : d < 0 ? MINUS : ""}${Math.abs(d * 100).toFixed(1)} pts`);
+function renderOverview() {
+  const mk = D.market, n = D.now, rk = n.risk;
+  const i = lastIdx(mk.price), w = i - 7, y = i - 1;
+  const px = mk.price[i], pw = mk.price[w], py = mk.price[y];
+  const pvr = (j) => (mk.realized[j] != null && mk.price[j] != null ? mk.price[j] / mk.realized[j] - 1 : null);
+  $("#ov-meta").textContent = `Daily close, ${longDate(parseDay(mk.dates[i]))}`;
+  const ma = mk.ma200[i], maY = mk.ma200[y];
+  const lines = [
+    [`Closed at `, h("b", {}, usd$(px)), ` on ${longDate(parseDay(mk.dates[i]))}: ${signed(px / py - 1)} on the day, ${signed(px / pw - 1)} on the week.`],
+    ma == null ? null : [`${px < ma ? "Still " : "Now "}`, h("b", {}, `${pct(Math.abs(px / ma - 1))} ${px < ma ? "below" : "above"}`),
+      ` the 200-day average (${usd$(ma)}), which ${ma < maY ? "fell" : "rose"} ${usd$(Math.abs(ma - maY))} since the day before.`],
+    pvr(i) == null ? null : [`Holders sit `, h("b", {}, `${pct(Math.abs(pvr(i)))} ${pvr(i) >= 0 ? "above" : "below"}`),
+      ` their average cost (${usd$(mk.realized[i])}), ${pvr(i) < pvr(w) ? "down" : "up"} from ${pct(pvr(w))} a week earlier.`],
+  ].filter(Boolean);
+  $("#ov-changes").replaceChildren(...lines.map((parts) => h("li", {}, ...parts)));
+
+  const holders = D.participants && D.participants.groups ? D.participants.groups.holders : null;
+  const cards = [
+    { k: "BTC daily close", v: usd$(px), chg: signed(px / pw - 1), dir: dirClass(px - pw), p: rankPct(mk.price, px), pt: "of closes since 2014" },
+    { k: "From highest close", v: neg(pct(mk.drawdown[i])), chg: pts(mk.drawdown[i] - mk.drawdown[w]), dir: dirClass(mk.drawdown[i] - mk.drawdown[w]),
+      p: rankPct(mk.drawdown, mk.drawdown[i]), pt: "of days since 2014 (low = deeper fall)", sub: `Highest close ${usd$(n.ath)}` },
+    { k: "30-day volatility", v: pct(mk.vol30[i]), chg: pts(mk.vol30[i] - mk.vol30[w]), dir: "", p: rk.vol_pct_2y, pt: "of the past two years", sub: "Annualised over 365 days" },
+    { k: "Price vs realized", v: pvr(i) == null ? "n/a" : signed(pvr(i), 0), chg: pvr(i) == null || pvr(w) == null ? "n/a" : pts(pvr(i) - pvr(w)),
+      dir: pvr(i) == null || pvr(w) == null ? "" : dirClass(pvr(i) - pvr(w)), p: holders ? holders.mvrv_pct : null, pt: "of days since 2010 (MVRV)",
+      sub: mk.realized[i] == null ? "On-chain data unavailable" : `Realized price ${usd$(mk.realized[i])}` },
+  ];
+  $("#ov-cards").replaceChildren(...cards.map((c) => {
+    const bar = h("div", { class: "pct", role: "img", "aria-label": `${pctLabel(c.p)} percentile ${c.pt}` }, h("b"));
+    if (c.p == null) bar.firstChild.hidden = true; else bar.firstChild.style.left = (Math.max(0, Math.min(1, c.p)) * 100).toFixed(1) + "%";
+    return h("div", { class: "ov-card" },
+      h("div", { class: "k" }, c.k),
+      h("div", { class: "v" }, c.v),
+      h("div", { class: "c " + c.dir }, `7d ${c.chg}`),
+      bar,
+      h("div", { class: "p" }, c.p == null ? "Percentile n/a" : `${pctLabel(c.p)} percentile ${c.pt}`),
+      c.sub ? h("div", { class: "s" }, c.sub) : null);
+  }));
+}
+
+function renderRail() {
+  const a = D.analysis, n = D.now;
+  $("#rail-ai").replaceChildren(...(a ? [
+    h("div", { class: "ai-head" }, h("span", { class: "stance " + a.stance }, a.stance),
+      h("span", { class: "source-tag " + (a.source === "claude" ? "claude" : "") }, a.source === "claude" ? `AI · ${a.model || "Claude"}` : "Rules, not AI")),
+    n.conditions ? h("p", { class: "ai-cond" }, h("b", {}, "Conditions: "), n.conditions) : null,
+    h("p", {}, a.headline),
+  ] : [h("p", {}, "No analysis yet.")]));
+
+  const V = D.valuation;
+  if (!V || V.error) $("#rail-val").replaceChildren(h("p", {}, "Valuation data unavailable."));
+  else {
+    const trio = VAL_CARDS.map((c) => {
+      const card = V.cards[c.key] || {};
+      return h("div", {}, c.name, h("b", {}, card.value == null ? "n/a" : c.fmt(card.value)), `${pctLabel(card.pct)} pct`);
+    });
+    const allNone = V.verdicts && Object.values(V.verdicts).every((x) => x === "NONE");
+    $("#rail-val").replaceChildren(h("div", { class: "trio" }, trio),
+      h("p", {}, V.verdicts ? chipFor(allNone ? "NONE" : "WEAK") : h("span", { class: "chip none" }, "NOT TESTED"),
+        " One view, not three: these readings move together" + (allNone ? " and showed no tested link to the next 1-3 months." : ".")));
+  }
+
+  const items = ((D.news && D.news.items) || []).slice(0, 3);
+  $("#rail-news").replaceChildren(...(items.length ? items.map((it) => h("li", {},
+    h("span", { class: "t" }, hhmm(it.published)),
+    h("span", {}, h("a", { href: it.link, target: "_blank", rel: "noopener noreferrer" }, it.title), h("small", {}, it.source)))) : [h("li", {}, "No headlines loaded.")]));
+
+  const ev = D.evidence;
+  if (!ev || !ev.strategies) $("#rail-ev").replaceChildren(h("p", {}, "Test results not found."));
+  else {
+    const passed = ev.strategies.filter((s) => s.verdict.startsWith("PASS")).length;
+    const sig = ev.signals || [];
+    const inf = sig.filter((s) => s.verdict === "INFORMATIVE").length;
+    $("#rail-ev").replaceChildren(h("p", {}, h("b", {}, `${passed} of ${ev.strategies.length}`), " trading rules passed. ",
+      h("b", {}, `${inf} of ${sig.length}`), " signal tests found a link to future returns. Tested 2015 to 2025 with costs and a one-day delay."));
+  }
 }
 
 /* ---------- cycle valuation ---------- */
@@ -840,7 +931,7 @@ function renderEvidence() {
 }
 
 function renderAll() {
-  renderTop(); renderTape(); renderPrice(); renderQuote(); renderAI(); renderNews(); renderParticipants();
+  renderTop(); renderTape(); renderOverview(); renderRail(); renderPrice(); renderQuote(); renderAI(); renderNews(); renderParticipants();
   renderValuation(); renderMC(); renderScenarios(); renderRisk(); renderCycles(); renderEvidence();
   const foot = `Sources: ${D.meta.sources.join("; ")}; news from ${Object.keys((D.news && D.news.status) || {}).join(", ")}. Built ${D.meta.generated}. Commentary and ranges, not investment advice.`;
   $("#foot").replaceChildren(foot, ...(D.valuation && !D.valuation.error ? [" Valuation values derived from Bitview. ", ...BITVIEW_CREDIT()] : []));
@@ -876,10 +967,48 @@ async function refresh() {
     btn.disabled = false; btn.textContent = "Update data";
   }
 }
-function tick() { $("#clock").textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "UTC" }) + " UTC"; }
+function tick() { $("#clock").textContent = new Date().toLocaleTimeString("en-GB", { timeZone: TZ }) + " " + TZ_LABEL[TZ]; }
+function setTZ(tz) {
+  TZ = tz;
+  try { localStorage.setItem("tz", tz === "UTC" ? "UTC" : "WIB"); } catch (e) { /* private window: keep for this visit */ }
+  document.querySelectorAll("#tz button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tz === tz)));
+  tick();
+  if (D) { renderNews(); renderRail(); }
+}
+
+/* ---------- tabs ---------- */
+const TABS = ["overview", "risk", "onchain", "scenarios", "evidence", "news"];
+function setTab(name, focus = false) {
+  if (!TABS.includes(name)) name = "overview";
+  const grid = $("#grid");
+  grid.dataset.active = name;
+  for (const el of grid.children) if (el.dataset.tab) el.hidden = el.dataset.tab !== name;
+  for (const a of document.querySelectorAll("#tabs a")) {
+    if (a.dataset.tab === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  // charts drawn while their tab was hidden have no size yet: draw them now
+  for (const [box, render] of charts) {
+    const host = box.isConnected ? box.closest("[data-tab]") : null;
+    if (host && !host.hidden) render();
+  }
+  if (focus) window.scrollTo({ top: 0 });
+}
+function tabFromHash() { return (location.hash || "#overview").slice(1); }
 
 function wire() {
   $("#refresh").addEventListener("click", refresh);
+  for (const b of document.querySelectorAll("#tz button")) b.addEventListener("click", () => setTZ(b.dataset.tz));
+  setTZ(TZ);
+  window.addEventListener("hashchange", () => {
+    const t = tabFromHash();
+    if (TABS.includes(t)) setTab(t, true);
+  });
+  setTab(TABS.includes(tabFromHash()) ? tabFromHash() : "overview");
+  for (const a of document.querySelectorAll("[data-jump]")) a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const el = document.getElementById(a.dataset.jump);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   for (const b of document.querySelectorAll("#range button")) b.addEventListener("click", () => {
     rangeYears = +b.dataset.years;
     document.querySelectorAll("#range button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));

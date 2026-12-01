@@ -63,3 +63,21 @@ def test_snapshot_reports_onchain_failure(monkeypatch, tmp_path):
     s = engine.snapshot(with_scenarios=False)
     assert s["participants"] == {"error": "api down"}
     assert s["evidence"] == {}
+
+
+def test_snapshot_has_risk_parts(monkeypatch, tmp_path):
+    idx = pd.date_range("2016-01-01", periods=1500, freq="D")
+    rng = np.random.default_rng(4)
+    px = pd.DataFrame({"Close": 400 * np.exp(np.cumsum(rng.normal(0.001, 0.03, len(idx))))}, index=idx)
+    monkeypatch.setattr(engine.data, "load_btc", lambda refresh=False: px)
+
+    def boom(refresh=False):
+        raise RuntimeError("offline")
+    monkeypatch.setattr(engine.onchain, "load_onchain", boom)
+    monkeypatch.setattr(engine.onchain, "load_etf_flows", lambda: None)
+    monkeypatch.setattr(engine.bitview, "load_with_fallback", _offline_bitview)
+    monkeypatch.setattr(engine, "OUTPUTS", tmp_path)
+    s = engine.snapshot(with_scenarios=False)
+    parts = s["risk"]["parts"]
+    assert set(parts) == {"vol_pct", "dd", "trend"}
+    assert sum(parts.values()) / 3 * 100 == pytest.approx(s["risk"]["risk_score"])

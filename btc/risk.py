@@ -114,6 +114,16 @@ def regime(close: pd.Series, r: pd.Series, ma: int = 200, vol_window: int = 30,
     return out
 
 
+def risk_parts(close: pd.Series, r: pd.Series) -> pd.DataFrame:
+    """The three 0-to-1 parts of the risk score: vol percentile, drawdown depth, trend break."""
+    reg = regime(close, r)
+    dd = (-drawdown(close)).clip(upper=0.6) / 0.6
+    trend = (reg["trend"] == "down").astype(float)
+    parts = pd.concat([reg["vol_pct"], dd, trend], axis=1)
+    parts.columns = ["vol_pct", "dd", "trend"]
+    return parts.dropna()
+
+
 def risk_score(close: pd.Series, r: pd.Series) -> pd.Series:
     """Composite 0 to 100 score. Higher means riskier right now.
 
@@ -123,13 +133,7 @@ def risk_score(close: pd.Series, r: pd.Series) -> pd.Series:
     3. Trend break: 1 if below the 200-day MA, else 0.
     This is a transparent heuristic, not a forecast. Backtest it before trusting it.
     """
-    reg = regime(close, r)
-    dd = (-drawdown(close)).clip(upper=0.6) / 0.6
-    trend = (reg["trend"] == "down").astype(float)
-    parts = pd.concat([reg["vol_pct"], dd, trend], axis=1)
-    parts.columns = ["vol_pct", "dd", "trend"]
-    parts = parts.dropna()
-    return (parts.mean(axis=1) * 100).rename("risk_score")
+    return (risk_parts(close, r).mean(axis=1) * 100).rename("risk_score")
 
 
 def vol_target_weight(r: pd.Series, target_vol: float = 0.40, cap: float = 1.0) -> pd.Series:

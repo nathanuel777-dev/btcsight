@@ -68,3 +68,14 @@ def test_simple_loss_and_exceedances():
     assert risk.to_simple_loss(0.095704) == pytest.approx(0.091267, abs=1e-6)
     r = pd.Series([-0.2, -0.05, 0.01, np.nan])
     assert risk.exceedances(r, 0.1) == 1
+
+
+def test_risk_parts_average_to_the_score():
+    idx = pd.date_range("2018-01-01", periods=1200, freq="D")
+    rng = np.random.default_rng(3)
+    close = pd.Series(5000 * np.exp(np.cumsum(rng.normal(0, 0.03, len(idx)))), index=idx)
+    r = risk.log_returns(close)
+    parts = risk.risk_parts(close, r)
+    assert list(parts.columns) == ["vol_pct", "dd", "trend"]
+    pd.testing.assert_series_equal((parts.mean(axis=1) * 100).rename("risk_score"), risk.risk_score(close, r))
+    assert parts.min().min() >= 0 and parts.max().max() <= 1
