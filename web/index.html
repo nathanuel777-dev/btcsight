@@ -40,7 +40,7 @@
   <main class="grid" id="grid" data-active="overview">
     <section class="panel p-ov" data-tab="overview" aria-labelledby="h-ov">
       <header><h2 id="h-ov">What changed since yesterday</h2><span class="meta" id="ov-meta"></span>
-        <button class="help" type="button" aria-expanded="false" data-help="ov">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read this summary" title="How to read this summary" data-help="ov"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-ov" hidden>Three lines on what moved at the last daily close, written from the numbers. Each large number shows today's value, the change over 7 days, and where today sits against its own history (left is low, right is high). None of these is a forecast.</div>
       <ul class="ov-changes" id="ov-changes"></ul>
       <div class="ov-cards" id="ov-cards"></div>
@@ -61,7 +61,7 @@
         <div class="seg ind" id="ind" role="group" aria-label="Indicators">
           <button type="button" data-ind="ma" aria-pressed="true" title="50 and 200 period moving averages">MA</button><button type="button" data-ind="realized" aria-pressed="true" title="Realized price: average cost of all coins (1D and 1W)">Realized</button><button type="button" data-ind="cvdd" aria-pressed="false" title="CVDD: cumulative value-days destroyed (1D and 1W)">CVDD</button><button type="button" data-ind="log" aria-pressed="true" title="Logarithmic price scale">Log</button>
         </div>
-        <button class="help" type="button" aria-expanded="false" data-help="price">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read the price chart" title="How to read the price chart" data-help="price"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-price" hidden>Live candles from Binance (BTC/USDT), updated tick by tick. Pick a timeframe from 1 minute to 1 week. Drag to scroll back in time (older history loads as you go), scroll the wheel to zoom, hover for open, high, low, close and volume. Yellow is the 50-period average, the grey dashed line the 200-period average, and on daily and weekly charts the blue line is the realized price: the average price at which every coin last moved. The CVDD button adds a cyan line: cumulative value-days destroyed, the running sum of coin days destroyed times price, divided by market age in days and a fixed 6,000,000 its author chose in 2019. LIVE means a direct stream; DELAYED means the stream is blocked and the chart refreshes every 10 seconds instead. The other panels use the last daily close.</div>
       <div class="tv-wrap" id="tv-wrap"><div class="tv-legend" id="tv-legend"></div><div class="tv-chart" id="tv-chart" role="img" aria-label="Live bitcoin candlestick chart"></div></div>
       <div class="svg-fallback" id="svg-fallback" hidden>
@@ -76,7 +76,7 @@
 
     <section class="panel p-quote" data-tab="risk" aria-labelledby="h-quote">
       <header><h2 id="h-quote">BTC-USD</h2><span class="meta" id="quote-meta">Live price · figures below use the daily close</span>
-        <button class="help" type="button" aria-expanded="false" data-help="quote">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read these numbers" title="How to read these numbers" data-help="quote"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-quote" hidden>The key numbers at a glance. Green and red show the direction of each change. The risk score is the average of three parts shown under the gauge, each from 0 to 100: volatility against the past two years, depth of the fall from the highest close (full at 60%), and trend (100 when price is below its 200-day average). It describes conditions and has not predicted returns in testing. The line under the table names the source of the daily close and compares it with Bitview's on-chain estimated close for the same day.</div>
       <div class="quote-top"><div class="big" id="q-price"></div><div class="chg" id="q-chg"></div></div>
       <table class="kv" id="q-table"></table>
@@ -88,7 +88,7 @@
 
     <section class="panel p-ai" data-tab="overview" aria-labelledby="h-ai">
       <header><h2 id="h-ai">Analyst view</h2><span class="meta" id="ai-meta"></span>
-        <button class="help" type="button" aria-expanded="false" data-help="ai">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read the analyst view" title="How to read the analyst view" data-help="ai"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-ai" hidden>A written read of everything on this screen. With Claude connected it reads the numbers and the headlines and writes this panel; without it, fixed rules summarise the numbers only. Either way it is commentary, not advice, and the backtests below found no reliable timing signal. The stance is that commentary's overall read. The Conditions line under it is computed from the numbers alone (trend, volatility percentile, distance from the highest close) and carries no view.</div>
       <div class="scroll" id="ai-body"></div>
     </section>
@@ -98,7 +98,7 @@
         <div class="seg" id="news-filter" role="group" aria-label="Filter news">
           <button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="crypto">Bitcoin</button><button type="button" data-kind="macro">Macro</button>
         </div>
-        <button class="help" type="button" aria-expanded="false" data-help="news">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read news and sources" title="How to read news and sources" data-help="news"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-news" hidden>Headlines from CoinDesk, Cointelegraph, Decrypt, Bitcoin Magazine, Yahoo Finance, the Federal Reserve and Google News, refreshed automatically every few minutes. Under each headline you see the outlet that published it and its website; "via Google News" means the story reached us through that aggregator. The bar at the bottom lists every feed and whether its last fetch worked. Stories are tagged by topic. Each tag carries a short note on why that kind of news tends to matter for bitcoin. When Claude is connected, the coloured bar shows whether it reads the story as supportive (green), negative (red) or neutral (grey). Click a headline to open the source.</div>
       <ul class="scroll news" id="news-list"></ul>
       <div class="sources" id="news-sources" aria-label="News sources"></div>
@@ -106,7 +106,7 @@
 
     <section class="panel p-part" data-tab="onchain" aria-labelledby="h-part">
       <header><h2 id="h-part">Who is doing what</h2><span class="meta" id="part-meta"></span>
-        <button class="help" type="button" aria-expanded="false" data-help="part">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read on-chain groups" title="How to read on-chain groups" data-help="part"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-part" hidden>On-chain readings for each group. The bar shows where today sits against all past days (left is low, right is high). The tag at the end of each row is the result of testing that reading against the next one to three months of returns.</div>
       <div class="scroll" id="groups"></div>
     </section>
@@ -114,7 +114,7 @@
     <section class="panel p-mc" data-tab="scenarios" aria-labelledby="h-mc">
       <header><h2 id="h-mc">Monte Carlo, 12 months</h2><span class="meta" id="mc-meta"></span>
         <div class="seg" id="scenario" role="group" aria-label="Scenario"></div>
-        <button class="help" type="button" aria-expanded="false" data-help="mc">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read the Monte Carlo" title="How to read the Monte Carlo" data-help="mc"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-mc" hidden>Thousands of possible 12-month paths built by replaying blocks of real bitcoin history, scaled to recent volatility, with an assumed yearly trend for each case. The fundamentals case starts from the base case and adjusts it for holder profit, new supply, exchange flows and miner stress. Shaded bands hold the middle 50% and 90% of paths. These are ranges under stated assumptions, not forecasts.</div>
       <div class="legend" id="fan-legend"></div>
       <div class="chart c-fan" id="fan-chart"></div>
@@ -122,7 +122,7 @@
 
     <section class="panel p-scen" data-tab="scenarios" aria-labelledby="h-scen">
       <header><h2 id="h-scen">Cases and drivers</h2>
-        <button class="help" type="button" aria-expanded="false" data-help="scen">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read cases and drivers" title="How to read cases and drivers" data-help="scen"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-scen" hidden>The table compares the cases. "Falls 30%" is the share of simulated paths that drop 30% from a 12-month high at some point. Below it, each fundamental driver shows how much it moved the fundamentals case's yearly trend; the weights are judgment calls and are capped.</div>
       <div class="scroll">
         <table class="grid-table" id="scenario-table"></table>
@@ -132,7 +132,7 @@
 
     <section class="panel p-risk" data-tab="risk" aria-labelledby="h-risk">
       <header><h2 id="h-risk">Risk</h2><span class="meta">Past 365 days</span>
-        <button class="help" type="button" aria-expanded="false" data-help="risk">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read risk" title="How to read risk" data-help="risk"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-risk" hidden>How large a bad day tends to be, as a fall in price over the past year. "1 day in 20" is the fall exceeded on about one day in twenty. The 1-in-100 figure is shown two ways: the actual past-year record, and a tail formula (Cornish-Fisher) with the number of days that were worse than it. In testing, none of the three loss models was accurate at both the 1-in-20 and 1-in-100 levels, so treat these as rough sizes. The chart shows 30-day volatility against its four-year median.</div>
       <table class="kv" id="risk-table"></table>
       <div class="chart c-vol" id="vol-chart"></div>
@@ -140,14 +140,14 @@
 
     <section class="panel p-val" data-tab="onchain" aria-labelledby="h-val">
       <header><h2 id="h-val">Cycle valuation</h2><span class="meta" id="val-meta"></span>
-        <button class="help" type="button" aria-expanded="false" data-help="val">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read cycle valuation" title="How to read cycle valuation" data-help="val"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-val" hidden>MVRV is market value divided by realized value (what all coins cost when they last moved). MVRV Z-score is market value minus realized value, divided by the spread of market value over all past days. Price / CVDD compares the price with cumulative value-days destroyed. Each bar shows where today sits against every past day since 2010: left is low, right is high. CVDD uses a constant its author picked in 2019. Past lows near it are not evidence for the next one.</div>
       <div class="val-body" id="val-body"></div>
     </section>
 
     <section class="panel p-cycle" data-tab="risk" aria-labelledby="h-cycle">
       <header><h2 id="h-cycle">Halving cycles</h2><span class="meta" id="cycle-meta"></span>
-        <button class="help" type="button" aria-expanded="false" data-help="cycle">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read halving cycles" title="How to read halving cycles" data-help="cycle"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-cycle" hidden>Each line is price divided by its level on a halving day, so the cycles start together at 1×. The dashed marker is today's position in the current cycle. Worst fall is the largest drop from a high to a later low inside that cycle. Three cycles are a very small sample.</div>
       <div class="cycle-wrap">
         <div><div class="legend" id="cycle-legend"></div><div class="chart c-cycle" id="cycle-chart"></div></div>
@@ -157,7 +157,7 @@
 
     <section class="panel p-evid" data-tab="evidence" aria-labelledby="h-evid">
       <header><h2 id="h-evid">What held up in testing</h2><span class="meta">2015 to 2025, costs included</span>
-        <button class="help" type="button" aria-expanded="false" data-help="evid">?</button></header>
+        <button class="help" type="button" aria-expanded="false" aria-label="How to read the test results" title="How to read the test results" data-help="evid"><svg class="i-info" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4.1"/><circle class="dot" cx="8" cy="4.9" r=".85"/></svg></button></header>
       <div class="help-text" id="help-evid" hidden>Every rule and signal was written down before its results were seen, then tested with trading costs and a one-day fill delay against holding the same average amount of bitcoin without timing. A failed test means no evidence of an edge, not proof that none exists. The final year was kept untouched and run once at the end.</div>
       <div class="scroll" id="evidence"></div>
     </section>
