@@ -51,6 +51,8 @@ button[disabled] { opacity: .55; cursor: progress; }
 .clock, .asof { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .age { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--line-2); padding: 1px 6px; border-radius: 2px; }
 .age.stale { color: var(--down); border-color: var(--down); background: var(--down-dim); }
+.top-link { font-family: var(--cond); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: var(--amber); text-decoration: none; border: 1px solid rgba(255, 160, 40, .45); padding: 1px 8px; border-radius: 2px; }
+.top-link:hover { background: var(--amber-dim); }
 #refresh { background: var(--amber); color: #000; border-color: var(--amber); font-weight: 700; }
 #refresh:hover { background: #ffb653; color: #000; }
 
@@ -345,7 +347,7 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
   .tabs a { min-height: 52px; display: grid; place-items: center; padding: 0 2px; font-size: 12px; letter-spacing: 0; text-transform: none; border-bottom: 0; border-top: 2px solid transparent; text-align: center; }
   .tabs a[aria-current="page"] { border-top-color: var(--amber); }
-  body { padding-bottom: 56px; }
+  body:not(.landing) { padding-bottom: 56px; }
   .grid[data-active] { grid-template-columns: minmax(0, 1fr); }
   .grid[data-active="overview"] { grid-template-areas: "ov" "price" "rail" "ai"; grid-template-rows: auto 420px auto auto; }
   .grid[data-active="risk"] { grid-template-areas: "quote" "risk" "cycle"; grid-template-rows: auto 460px auto; }
@@ -364,6 +366,7 @@ table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   /* Phone: nothing wider than the screen, 44px touch targets, no text under 12px */
   .top-right { flex-wrap: wrap; white-space: normal; flex-basis: 100%; gap: 6px 10px; }
   .clock { display: none; }
+  .top-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; font-size: 13px; }
   .panel > header { height: auto; min-height: 44px; flex-wrap: wrap; padding: 6px 10px; row-gap: 6px; }
   .p-price > header { overflow-x: visible; }
   .panel .meta { flex-basis: 100%; order: 5; white-space: normal; }

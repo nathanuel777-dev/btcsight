@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTCSIGHT · Know your downside</title>
+  <meta name="description" content="A free Bitcoin risk dashboard that writes its tests down before running them and shows which signals failed. Not investment advice.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BTCSIGHT: Know your downside before the market shows you">
+  <meta property="og:description" content="Bitcoin risk, measured and tested. 0 of 3 trading rules passed and 0 of 18 signal tests cleared the pre-registered bar, all shown on screen.">
+  <meta property="og:url" content="https://nathanuel777-dev.github.io/btcsight/landing.html">
+  <meta property="og:image" content="https://nathanuel777-dev.github.io/btcsight/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Cpath d='M5 22 L11 17 L16 19 L21 11 L27 8' fill='none' stroke='%23ffa028' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body class="landing">
+  <header class="l-top">
+    <a class="brand" href="landing.html"><span class="mark">BTC</span>SIGHT</a>
+    <nav aria-label="Page"><a href="#proof">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="l-cta" href="./">Open the dashboard</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="h-hero">
+      <p class="kicker">Free Bitcoin risk dashboard · updated from public data</p>
+      <h1 id="h-hero">Know your downside before the market shows you.</h1>
+      <p class="lede">BTCSIGHT measures how far Bitcoin can fall, how unusual today is, and which popular signals held up in testing. Every test was written down before it ran, and the failures stay on screen.</p>
+
+      <form class="waitlist" id="waitlist" method="post" target="_blank" aria-labelledby="h-wait">
+        <h2 id="h-wait">Join the waitlist</h2>
+        <p class="w-sub">One email a week: what changed, what failed. Early access to the paid features when they open.</p>
+        <div class="w-row">
+          <label class="sr" for="w-email">Email address</label>
+          <input id="w-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <button type="submit" id="w-btn">Join</button>
+        </div>
+        <p class="w-note" id="w-note">Waitlist opens soon. The dashboard is free to use now.</p>
+      </form>
+      <p class="hero-alt"><a href="./">Open the live dashboard</a> · no sign-up needed</p>
+    </section>
+
+    <figure class="shot">
+      <img src="img/dashboard.jpg" width="1440" height="900" alt="The BTCSIGHT dashboard: what changed since yesterday, four key numbers, a live Bitcoin chart and a summary column." loading="eager">
+      <figcaption>The live dashboard, as it looks today. <a href="./">Open it</a>.</figcaption>
+    </figure>
+
+    <section class="proof" id="proof" aria-labelledby="h-proof">
+      <h2 id="h-proof">Three things it does differently</h2>
+      <div class="cards">
+        <article>
+          <h3>Tested before it is shown</h3>
+          <p>Each trading rule and signal had its pass criteria written down first, then ran on 2015 to 2025 data with trading costs and a one-day fill delay, against holding Bitcoin without timing. The final year was kept aside and run once.</p>
+        </article>
+        <article>
+          <h3>Honest about what failed</h3>
+          <p><b id="p-rules">0 of 3</b> trading rules passed. <b id="p-signals">0 of 18</b> on-chain and valuation tests cleared the pre-registered bar for the next one to three months of returns (<span id="p-weak">3 weak, 15 with no link</span>). When our own cycle table understated the 2020 fall (it said −16%; the real fall was <b id="p-2020">−77%</b>), we fixed it and said so.</p>
+        </article>
+        <article>
+          <h3>Sized to your position <span class="soon">coming</span></h3>
+          <p>Planned: enter how much Bitcoin you hold and what you paid. See a bad day and a 30% fall in Rupiah, under each scenario. Your inputs stay in your browser.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="h-price">
+      <h2 id="h-price">Pricing</h2>
+      <p class="p-note">The dashboard is free today. Paid plans are planned and not on sale yet; prices may change before launch.</p>
+      <div class="plans">
+        <article class="plan now">
+          <h3>Free</h3><p class="amt">Rp0</p>
+          <ul><li>Daily dashboard</li><li>Evidence page with every test result</li><li>DCA history simulator <span class="soon">coming</span></li></ul>
+          <a class="btn" href="./">Use it now</a>
+        </article>
+        <article class="plan">
+          <h3>Founding</h3><p class="amt">Rp59.000<small>/month</small></p>
+          <ul><li>Everything in Pro</li><li>First 20 members only</li><li>In return: regular feedback</li></ul>
+          <span class="tag">Planned</span>
+        </article>
+        <article class="plan">
+          <h3>Pro</h3><p class="amt">Rp99.000<small>/month</small></p>
+          <ul><li>Or Rp899.000 a year</li><li>My Position, alerts, daily brief</li><li>Scenario builder</li></ul>
+          <span class="tag">Planned</span>
+        </article>
+        <article class="plan">
+          <h3>Global</h3><p class="amt">USD 9<small>/month</small></p>
+          <ul><li>Same as Pro</li><li>Billed in US dollars</li></ul>
+          <span class="tag">Planned</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions</h2>
+      <details open><summary>Does this give buy or sell signals?</summary><p>No. The rules and signals we tested did not hold up, and the dashboard shows that. It describes risk and conditions; it does not tell you what to do.</p></details>
+      <details><summary>Is this investment advice?</summary><p>No. It is analytics software that shows numbers, ranges and test results. Decisions about your money are yours.</p></details>
+      <details><summary>Where does the data come from?</summary><p>Daily prices from Yahoo Finance (with CoinMetrics and Binance as named fallbacks), on-chain data from CoinMetrics and Bitview, live candles from Binance, and headlines from the publishers named on the news panel. Each source is credited on the dashboard.</p></details>
+      <details><summary>What happens to my email?</summary><p>It is stored by Buttondown, the newsletter service we use. You get one email a week and can unsubscribe from any email. We do not sell it, and Buttondown only holds it on our behalf.</p></details>
+      <details><summary>Is the dashboard really free?</summary><p>Yes. The daily dashboard and the test results stay free. Paid plans will add features for your own position.</p></details>
+    </section>
+  </main>
+
+  <footer class="l-foot">
+    <p>BTCSIGHT · Commentary and ranges, not investment advice. Past results do not tell you future results.</p>
+    <p>Data: Yahoo Finance, CoinMetrics (CC BY-NC 4.0), <a href="https://bitview.space">Bitview</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), Binance, news publishers. <span id="l-asof"></span></p>
+  </footer>
+  <script src="landing.js" defer></script>
+</body>
+</html>

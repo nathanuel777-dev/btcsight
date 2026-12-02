@@ -733,7 +733,7 @@ function renderRail() {
     const sig = ev.signals || [];
     const inf = sig.filter((s) => s.verdict === "INFORMATIVE").length;
     $("#rail-ev").replaceChildren(h("p", {}, h("b", {}, `${passed} of ${ev.strategies.length}`), " trading rules passed. ",
-      h("b", {}, `${inf} of ${sig.length}`), " signal tests found a link to future returns. Tested 2015 to 2025 with costs and a one-day delay."));
+      h("b", {}, `${inf} of ${sig.length}`), ` signal tests cleared the pre-registered bar (${sig.filter((s) => s.verdict === "WEAK").length} weak). Tested 2015 to 2025 with costs and a one-day delay.`));
   }
 }
 

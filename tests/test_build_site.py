@@ -146,3 +146,24 @@ def test_valuation_error_never_blocks_a_build():
          "participants": {"groups": {}}, "scenarios": {"fans": {"base": {}}}, "analysis": {"source": "rules"},
          "valuation": {"error": "bitview down"}}
     assert build_site.validate(d, now) == []
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("https://buttondown.com/api/emails/embed-subscribe/btcsight", "https://buttondown.com/api/emails/embed-subscribe/btcsight"),
+    ("  https://buttondown.com/api/emails/embed-subscribe/btcsight \n", "https://buttondown.com/api/emails/embed-subscribe/btcsight"),
+    ("", None),
+    (None, None),
+    ("http://buttondown.com/api/emails/embed-subscribe/x", None),       # not https
+    ("https://evil.example/buttondown.com/x", None),                    # wrong host
+    ('https://buttondown.com/x" onmouseover="alert(1)', None),          # breaks out of the attribute
+])
+def test_waitlist_url_only_accepts_buttondown_https(value, expected):
+    assert build_site.waitlist_url(value) == expected
+
+
+def test_landing_page_has_no_banned_words():
+    import re
+    banned = r"buy zone|sell zone|undervalued|overvalued|cheaper|richer|top signal|bottom signal|\bproves?\b|\bpredicts?\b|guarantee"
+    for name in ("landing.html", "landing.js"):
+        text = (build_site.WEB / name).read_text(encoding="utf-8")
+        assert not re.search(banned, text, re.I), name

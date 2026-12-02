@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -83,11 +84,23 @@ def draw_og(d: dict, out: Path) -> None:
     plt.close(fig)
 
 
-def stamp_assets(index: Path = WEB / "index.html") -> None:
+LANDING_ASSETS = ("styles.css", "landing.css", "landing.js")
+
+
+def waitlist_url(value: str | None) -> str | None:
+    """The Buttondown form address from the BUTTONDOWN_FORM_URL repo variable, or None.
+
+    Only a plain https://buttondown.com/ address is accepted, so a typo or a pasted snippet can
+    never put another site, or markup, into the page."""
+    v = (value or "").strip()
+    return v if re.fullmatch(r"https://buttondown\.com/[A-Za-z0-9/_.\-]+", v) else None
+
+
+def stamp_assets(index: Path = WEB / "index.html", assets: tuple[str, ...] = ASSETS) -> None:
     """Add a content hash to each CSS/JS link (styles.css?v=1a2b3c4d5e) so browsers never pair a
     new page with an old cached file after a deploy. Run only in the deploy job (--stamp)."""
     html = index.read_text(encoding="utf-8")
-    for name in ASSETS:
+    for name in assets:
         digest = hashlib.sha1((WEB / name).read_bytes()).hexdigest()[:10]
         html = re.sub(rf'(["\']){re.escape(name)}(\?v=[0-9a-f]+)?\1', rf"\g<1>{name}?v={digest}\g<1>", html)
     index.write_text(html, encoding="utf-8")
@@ -108,7 +121,16 @@ def main(every: int, stamp: bool = False) -> int:
         web_export._write_json(WEB / "data.json", d)
     meta = {"generated": d["meta"]["generated"], "asof": d["meta"]["asof"]}
     web_export._write_json(WEB / "version.json", meta)
-    web_export._write_json(WEB / "config.json", {"mode": "static", "auto_every_min": every})
+    cfg = {"mode": "static", "auto_every_min": every}
+    raw = os.environ.get("BUTTONDOWN_FORM_URL", "").strip()
+    wl = waitlist_url(raw)
+    if wl:
+        cfg["waitlist_url"] = wl
+    elif raw:
+        print("waitlist: BUTTONDOWN_FORM_URL rejected, it must be a plain https://buttondown.com/... address")
+    else:
+        print("waitlist: BUTTONDOWN_FORM_URL not set, the landing page shows 'opens soon'")
+    web_export._write_json(WEB / "config.json", cfg)
     v = d.get("valuation") or {}
     if not v.get("cards"):
         print(f"valuation unavailable: {v.get('error', 'missing')}")
@@ -123,6 +145,7 @@ def main(every: int, stamp: bool = False) -> int:
         print(f"share image skipped: {exc}")
     if stamp:
         stamp_assets()
+        stamp_assets(WEB / "landing.html", LANDING_ASSETS)
     a = d["analysis"]
     print(f"built: prices to {meta['asof']}, {len(d['news']['items'])} headlines, analysis by {a['source']}")
     return 0

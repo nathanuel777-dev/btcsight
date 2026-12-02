@@ -1,6 +1,8 @@
 # Builds BTCSIGHT from fresh data every 30 minutes and publishes it to GitHub Pages.
 # A failed build (stale or missing data) stops before deploy, so the live site keeps its last good version.
 # Optional: add a repository secret ANTHROPIC_API_KEY to turn on the Claude analyst view.
+# Optional: add a repository variable BUTTONDOWN_FORM_URL (from Buttondown > Settings > Embedding) to open the waitlist.
+# Before setting it, check web/landing.html's form fields against Buttondown's embed snippet and send one test sign-up.
 name: Build and publish BTCSIGHT
 
 on:
@@ -38,6 +40,7 @@ jobs:
       - name: Build site
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BUTTONDOWN_FORM_URL: ${{ vars.BUTTONDOWN_FORM_URL }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then unset ANTHROPIC_API_KEY; fi
           python scripts/build_site.py --every 30 --stamp
